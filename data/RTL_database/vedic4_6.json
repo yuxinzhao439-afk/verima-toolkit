@@ -1,0 +1,24 @@
+{
+    "module_name": "vedic4",
+    "ports": [
+        {
+            "name": "p",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "q",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "out",
+            "direction": "output",
+            "bit_width": 8
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module vedic4(p, q, out);\n  input wire [3:0] p;\n  input wire [3:0] q;\n  output reg [7:0] out;\n  wire [25:0] h;\n  wire [7:0] k;\n    vedic2x2 m0(p[1:0], q[1:0], h[3:0]);\n    vedic2x2 m1(p[3:2], q[1:0], h[7:4]);\n    vedic2x2 m2(p[1:0], q[3:2], h[11:8]);\n    vedic2x2 m3(p[3:2], q[3:2], h[15:12]);\n    ripplecarry m4(h[7:4], h[11:8], 1'b0, h[19:16], h[20]);\n  assign k[0] = h[2];\n  assign k[1] = h[3];\n  assign k[2] = h[12];\n  assign k[3] = h[13];\n  assign out[0]=h[0];\n  assign out[1]=h[1];  \nripplecarry m6(h[19:16],k[3:0],1'b0,out[5:2],h[21]):\nhalfadder m7( h[20],h[21],h[22],h[23]);\nassign k[4]=h [22];\nassign k[5]=h [23];\nassign k[6]=h[14];                                           \nassign k[7]=h[15];\nripplecarryl m8(k[7:6],k[5:4],1'b0,out[7:6],h(25:24]);   \nendmodule",
+    "token_count": 131,
+    "description": "This module implements a 4x4-bit multiplier by partitioning the inputs into 2x2 segments, using Vedic 2x2 multipliers and ripple carry adders to sum partial products and produce an 8-bit output."
+}

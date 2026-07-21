@@ -1,0 +1,97 @@
+{
+    "module_name": "ad_mmcm_drp",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "clk2",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "clk_sel",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "mmcm_rst",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "mmcm_clk_0",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mmcm_clk_1",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mmcm_clk_2",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "up_clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "up_rstn",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "up_drp_sel",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "up_drp_wr",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "up_drp_addr",
+            "direction": "input",
+            "bit_width": 12
+        },
+        {
+            "name": "up_drp_wdata",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "up_drp_rdata",
+            "direction": "output",
+            "bit_width": 16
+        },
+        {
+            "name": "up_drp_ready",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "up_drp_locked",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "*******************************************************",
+        "clocks",
+        "drp interface",
+        "internal registers",
+        "internal signals",
+        "drp read and locked",
+        "instantiations"
+    ],
+    "verilog_code": "module ad_mmcm_drp #(\n\n  parameter   FPGA_TECHNOLOGY = 0,\n  parameter   MMCM_CLKIN_PERIOD  = 1.667,\n  parameter   MMCM_CLKIN2_PERIOD  = 1.667,\n  parameter   MMCM_VCO_DIV  = 6,\n  parameter   MMCM_VCO_MUL = 12.000,\n  parameter   MMCM_CLK0_DIV = 2.000,\n  parameter   MMCM_CLK0_PHASE = 0.000,\n  parameter   MMCM_CLK1_DIV = 6,\n  parameter   MMCM_CLK1_PHASE = 0.000,\n  parameter   MMCM_CLK2_DIV = 2.000,\n  parameter   MMCM_CLK2_PHASE = 0.000) (\n\n  // clocks\n\n  input                   clk,\n  input                   clk2,\n  input                   clk_sel,\n  input                   mmcm_rst,\n  output                  mmcm_clk_0,\n  output                  mmcm_clk_1,\n  output                  mmcm_clk_2,\n\n  // drp interface\n\n  input                   up_clk,\n  input                   up_rstn,\n  input                   up_drp_sel,\n  input                   up_drp_wr,\n  input       [11:0]      up_drp_addr,\n  input       [15:0]      up_drp_wdata,\n  output  reg [15:0]      up_drp_rdata,\n  output  reg             up_drp_ready,\n  output  reg             up_drp_locked);\n\n  localparam  SEVEN_SERIES = 1;\n  localparam  ULTRASCALE = 2;\n  localparam  ULTRASCALE_PLUS = 3;\n\n\n  // internal registers\n\n  reg             up_drp_locked_m1 = 'd0;\n\n  // internal signals\n\n  wire            bufg_fb_clk_s;\n  wire            mmcm_fb_clk_s;\n  wire            mmcm_clk_0_s;\n  wire            mmcm_clk_1_s;\n  wire            mmcm_clk_2_s;\n  wire            mmcm_locked_s;\n  wire    [15:0]  up_drp_rdata_s;\n  wire            up_drp_ready_s;\n\n  // drp read and locked\n\n  always @(posedge up_clk) begin\n    if (up_rstn == 1'b0) begin\n      up_drp_rdata <= 'd0;\n      up_drp_ready <= 'd0;\n      up_drp_locked_m1 <= 1'd0;\n      up_drp_locked <= 1'd0;\n    end else begin\n      up_drp_rdata <= up_drp_rdata_s;\n      up_drp_ready <= up_drp_ready_s;\n      up_drp_locked_m1 <= mmcm_locked_s;\n      up_drp_locked <= up_drp_locked_m1;\n    end\n  end\n\n  // instantiations\n\n  generate\n  if (FPGA_TECHNOLOGY == SEVEN_SERIES) begin\n    MMCME2_ADV #(\n      .BANDWIDTH (\"OPTIMIZED\"),\n      .CLKOUT4_CASCADE (\"FALSE\"),\n      .COMPENSATION (\"ZHOLD\"),\n      .STARTUP_WAIT (\"FALSE\"),\n      .DIVCLK_DIVIDE (MMCM_VCO_DIV),\n      .CLKFBOUT_MULT_F (MMCM_VCO_MUL),\n      .CLKFBOUT_PHASE (0.000),\n      .CLKFBOUT_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT0_DIVIDE_F (MMCM_CLK0_DIV),\n      .CLKOUT0_PHASE (MMCM_CLK0_PHASE),\n      .CLKOUT0_DUTY_CYCLE (0.500),\n      .CLKOUT0_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT1_DIVIDE (MMCM_CLK1_DIV),\n      .CLKOUT1_PHASE (MMCM_CLK1_PHASE),\n      .CLKOUT1_DUTY_CYCLE (0.500),\n      .CLKOUT1_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT2_DIVIDE (MMCM_CLK2_DIV),\n      .CLKOUT2_PHASE (MMCM_CLK2_PHASE),\n      .CLKOUT2_DUTY_CYCLE (0.500),\n      .CLKOUT2_USE_FINE_PS (\"FALSE\"),\n      .CLKIN1_PERIOD (MMCM_CLKIN_PERIOD),\n      .CLKIN2_PERIOD (MMCM_CLKIN2_PERIOD),\n      .REF_JITTER1 (0.010))\n    i_mmcm (\n      .CLKIN1 (clk),\n      .CLKFBIN (bufg_fb_clk_s),\n      .CLKFBOUT (mmcm_fb_clk_s),\n      .CLKOUT0 (mmcm_clk_0_s),\n      .CLKOUT1 (mmcm_clk_1_s),\n      .CLKOUT2 (mmcm_clk_2_s),\n      .LOCKED (mmcm_locked_s),\n      .DCLK (up_clk),\n      .DEN (up_drp_sel),\n      .DADDR (up_drp_addr[6:0]),\n      .DWE (up_drp_wr),\n      .DI (up_drp_wdata),\n      .DO (up_drp_rdata_s),\n      .DRDY (up_drp_ready_s),\n      .CLKFBOUTB (),\n      .CLKOUT0B (),\n      .CLKOUT1B (),\n      .CLKOUT2B (),\n      .CLKOUT3 (),\n      .CLKOUT3B (),\n      .CLKOUT4 (),\n      .CLKOUT5 (),\n      .CLKOUT6 (),\n      .CLKIN2 (clk2),\n      .CLKINSEL (clk_sel),\n      .PSCLK (1'b0),\n      .PSEN (1'b0),\n      .PSINCDEC (1'b0),\n      .PSDONE (),\n      .CLKINSTOPPED (),\n      .CLKFBSTOPPED (),\n      .PWRDWN (1'b0),\n      .RST (mmcm_rst));\n\n      BUFG i_fb_clk_bufg  (.I (mmcm_fb_clk_s),  .O (bufg_fb_clk_s));\n      BUFG i_clk_0_bufg   (.I (mmcm_clk_0_s),   .O (mmcm_clk_0));\n      BUFG i_clk_1_bufg   (.I (mmcm_clk_1_s),   .O (mmcm_clk_1));\n      BUFG i_clk_2_bufg   (.I (mmcm_clk_2_s),   .O (mmcm_clk_2));\n\n  end else if (FPGA_TECHNOLOGY == ULTRASCALE) begin\n    MMCME3_ADV #(\n      .BANDWIDTH (\"OPTIMIZED\"),\n      .CLKOUT4_CASCADE (\"FALSE\"),\n      .COMPENSATION (\"AUTO\"),\n      .STARTUP_WAIT (\"FALSE\"),\n\n      .DIVCLK_DIVIDE (MMCM_VCO_DIV),\n      .CLKFBOUT_MULT_F (MMCM_VCO_MUL),\n      .CLKFBOUT_PHASE (0.000),\n      .CLKFBOUT_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT0_DIVIDE_F (MMCM_CLK0_DIV),\n      .CLKOUT0_PHASE (MMCM_CLK0_PHASE),\n      .CLKOUT0_DUTY_CYCLE (0.500),\n      .CLKOUT0_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT1_DIVIDE (MMCM_CLK1_DIV),\n      .CLKOUT1_PHASE (MMCM_CLK1_PHASE),\n      .CLKOUT1_DUTY_CYCLE (0.500),\n      .CLKOUT1_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT2_DIVIDE (MMCM_CLK2_DIV),\n      .CLKOUT2_PHASE (MMCM_CLK2_PHASE),\n      .CLKOUT2_DUTY_CYCLE (0.500),\n      .CLKOUT2_USE_FINE_PS (\"FALSE\"),\n      .CLKIN1_PERIOD (MMCM_CLKIN_PERIOD),\n      .CLKIN2_PERIOD (MMCM_CLKIN2_PERIOD),\n      .REF_JITTER1 (0.010))\n    i_mmcme3 (\n      .CLKIN1 (clk),\n      .CLKFBIN (bufg_fb_clk_s),\n      .CLKFBOUT (mmcm_fb_clk_s),\n      .CLKOUT0 (mmcm_clk_0_s),\n      .CLKOUT1 (mmcm_clk_1_s),\n      .CLKOUT2 (mmcm_clk_2_s),\n      .LOCKED (mmcm_locked_s),\n      .DCLK (up_clk),\n      .DEN (up_drp_sel),\n      .DADDR (up_drp_addr[6:0]),\n      .DWE (up_drp_wr),\n      .DI (up_drp_wdata),\n      .DO (up_drp_rdata_s),\n      .DRDY (up_drp_ready_s),\n      .CLKFBOUTB (),\n      .CLKOUT0B (),\n      .CLKOUT1B (),\n      .CLKOUT2B (),\n      .CLKOUT3 (),\n      .CLKOUT3B (),\n      .CLKOUT4 (),\n      .CLKOUT5 (),\n      .CLKOUT6 (),\n      .CLKIN2 (clk2),\n      .CLKINSEL (clk_sel),\n      .PSCLK (1'b0),\n      .PSEN (1'b0),\n      .PSINCDEC (1'b0),\n      .PSDONE (),\n      .CLKINSTOPPED (),\n      .CLKFBSTOPPED (),\n      .PWRDWN (1'b0),\n      .CDDCREQ (1'b0),\n      .CDDCDONE (),\n      .RST (mmcm_rst));\n\n      BUFG i_fb_clk_bufg  (.I (mmcm_fb_clk_s),  .O (bufg_fb_clk_s));\n      BUFG i_clk_0_bufg   (.I (mmcm_clk_0_s),   .O (mmcm_clk_0));\n      BUFG i_clk_1_bufg   (.I (mmcm_clk_1_s),   .O (mmcm_clk_1));\n      BUFG i_clk_2_bufg   (.I (mmcm_clk_2_s),   .O (mmcm_clk_2));\n\n  end else if (FPGA_TECHNOLOGY == ULTRASCALE_PLUS) begin\n    MMCME4_ADV #(\n      .BANDWIDTH (\"OPTIMIZED\"),\n      .CLKOUT4_CASCADE (\"FALSE\"),\n      .COMPENSATION (\"AUTO\"),\n      .STARTUP_WAIT (\"FALSE\"),\n\n      .DIVCLK_DIVIDE (MMCM_VCO_DIV),\n      .CLKFBOUT_MULT_F (MMCM_VCO_MUL),\n      .CLKFBOUT_PHASE (0.000),\n      .CLKFBOUT_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT0_DIVIDE_F (MMCM_CLK0_DIV),\n      .CLKOUT0_PHASE (MMCM_CLK0_PHASE),\n      .CLKOUT0_DUTY_CYCLE (0.500),\n      .CLKOUT0_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT1_DIVIDE (MMCM_CLK1_DIV),\n      .CLKOUT1_PHASE (MMCM_CLK1_PHASE),\n      .CLKOUT1_DUTY_CYCLE (0.500),\n      .CLKOUT1_USE_FINE_PS (\"FALSE\"),\n      .CLKOUT2_DIVIDE (MMCM_CLK2_DIV),\n      .CLKOUT2_PHASE (MMCM_CLK2_PHASE),\n      .CLKOUT2_DUTY_CYCLE (0.500),\n      .CLKOUT2_USE_FINE_PS (\"FALSE\"),\n      .CLKIN1_PERIOD (MMCM_CLKIN_PERIOD),\n      .CLKIN2_PERIOD (MMCM_CLKIN2_PERIOD)\n    ) i_mmcme4 (\n      .CLKIN1 (clk),\n      .CLKFBIN (bufg_fb_clk_s),\n      .CLKFBOUT (mmcm_fb_clk_s),\n      .CLKOUT0 (mmcm_clk_0_s),\n      .CLKOUT1 (mmcm_clk_1_s),\n      .CLKOUT2 (mmcm_clk_2_s),\n      .LOCKED (mmcm_locked_s),\n      .DCLK (up_clk),\n      .DEN (up_drp_sel),\n      .DADDR (up_drp_addr[6:0]),\n      .DWE (up_drp_wr),\n      .DI (up_drp_wdata),\n      .DO (up_drp_rdata_s),\n      .DRDY (up_drp_ready_s),\n      .CLKFBOUTB (),\n      .CLKOUT0B (),\n      .CLKOUT1B (),\n      .CLKOUT2B (),\n      .CLKOUT3 (),\n      .CLKOUT3B (),\n      .CLKOUT4 (),\n      .CLKOUT5 (),\n      .CLKOUT6 (),\n      .CLKIN2 (clk2),\n      .CLKINSEL (clk_sel),\n      .PSCLK (1'b0),\n      .PSEN (1'b0),\n      .PSINCDEC (1'b0),\n      .PSDONE (),\n      .CLKINSTOPPED (),\n      .CLKFBSTOPPED (),\n      .PWRDWN (1'b0),\n      .CDDCREQ (1'b0),\n      .CDDCDONE (),\n      .RST (mmcm_rst));\n\n      BUFG i_fb_clk_bufg  (.I (mmcm_fb_clk_s),  .O (bufg_fb_clk_s));\n      BUFG i_clk_0_bufg   (.I (mmcm_clk_0_s),   .O (mmcm_clk_0));\n      BUFG i_clk_1_bufg   (.I (mmcm_clk_1_s),   .O (mmcm_clk_1));\n      BUFG i_clk_2_bufg   (.I (mmcm_clk_2_s),   .O (mmcm_clk_2));\n\n  end\n  endgenerate\n\n\nendmodule",
+    "token_count": 571,
+    "description": "This module instantiates an MMCM based on selected FPGA technology to generate multiple, phase-aligned clocks with configurable frequencies and phases while providing a DRP interface for dynamic reconfiguration and status monitoring."
+}

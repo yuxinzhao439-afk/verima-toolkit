@@ -1,0 +1,25 @@
+{
+    "module_name": "vm2bit",
+    "ports": [
+        {
+            "name": "a",
+            "direction": "input",
+            "bit_width": 2
+        },
+        {
+            "name": "b",
+            "direction": "input",
+            "bit_width": 2
+        },
+        {
+            "name": "z",
+            "direction": "output",
+            "bit_width": 4
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module vm2bit(input [1:0]a,b,output [3:0]z);\n  reg p[1:0][1:0];\n  wire [1:0] s,c;\n  integer i,j;\n  always @(a,b)\n  begin\n    for(i=0;i<2;i=i+1) \n      for(j=0;j<2;j=j+1)\n        p[j][i] = a[j] & b[i];\n  end \n  ha h1(p[0][1],p[1][0],s[0],c[0]);\n  ha h2(c[0],p[1][1],s[1],c[1]);\n  assign z[0]=p[0][0];\n  assign z[1]=s[0];\n  assign z[2]=s[1];\n  assign z[3]=c[1];\nendmodule",
+    "token_count": 68,
+    "description": "The module multiplies two 2-bit inputs by computing bitwise AND partial products and summing them with half-adders to produce a 4-bit binary multiplication output.",
+    "classification": "Combinational Logic Designs"
+}

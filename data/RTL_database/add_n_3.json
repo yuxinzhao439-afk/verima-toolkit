@@ -1,0 +1,30 @@
+{
+    "module_name": "add_n",
+    "ports": [
+        {
+            "name": "a",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "b",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "s",
+            "direction": "output",
+            "bit_width": 16
+        },
+        {
+            "name": "cout",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module add_n(a,b,s,cout);\nparameter n=16;\ninput [n-1:0]a,b;\noutput [n-1:0]s;\noutput cout;\nwire [n-1:0]c;\ngenvar i;\ngenerate\nfor(i=0;i<n;i=i+1)\nbegin\nif (i==0)\nha_1 u0(a[0],b[0],s[0],c[0]);\nelse\nfa_1 u1(a[i],b[i],c[i-1],s[i],c[i]);\nend\nassign cout=c[n-1];\nendgenerate\nendmodule",
+    "token_count": 54,
+    "description": "This module implements an n-bit ripple carry adder by chaining a half-adder for the least significant bit and full adders for subsequent bits to compute the sum and final carry-out of two n-bit inputs.",
+    "classification": "Combinational Logic Designs"
+}

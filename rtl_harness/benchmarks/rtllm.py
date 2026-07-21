@@ -1,0 +1,42 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from rtl_harness.benchmarks.base import BenchmarkLoader
+from rtl_harness.core.task import HarnessTask
+
+
+class RTLLMLoader(BenchmarkLoader):
+    benchmark = "RTLLM"
+
+    def __init__(self, root: Path = Path("data") / "RTLLM"):
+        self.root = Path(root)
+
+    def list_tasks(self) -> list[str]:
+        if not self.root.exists():
+            return []
+        return sorted(
+            path.name
+            for path in self.root.iterdir()
+            if path.is_dir() and (path / "design_description.txt").exists()
+        )
+
+    def load_task(self, task_id: str) -> HarnessTask:
+        design_dir = self.root / task_id
+        spec_path = design_dir / "design_description.txt"
+        spec = spec_path.read_text(encoding="utf-8", errors="replace")
+        return HarnessTask(
+            task_id=task_id,
+            benchmark=self.benchmark,
+            spec=spec,
+            design_dir=design_dir,
+            prompt_path=spec_path,
+        )
+
+
+class RTLLM2Loader(RTLLMLoader):
+    benchmark = "RTLLM2"
+
+    def __init__(self, root: Path = Path("data") / "RTLLM_V2_WAVE"):
+        super().__init__(root=root)
+

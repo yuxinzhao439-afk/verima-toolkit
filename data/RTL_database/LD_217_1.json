@@ -1,0 +1,30 @@
+{
+    "module_name": "LD_217",
+    "ports": [
+        {
+            "name": "RST",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "EN",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "D",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "Q",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "Internal wires"
+    ],
+    "verilog_code": "module LD_217 (\n\tRST, \n\tEN, \n\tD, \n\tQ);\n   input RST;\n   input EN;\n   input D;\n   output Q;\n\n   // Internal wires\n   wire N2;\n   wire N3;\n\n   INV_X1 FE_RC_427_0 (.A(RST),\n\t.ZN(N2));\n   DLH_X1 Q_reg (.D(N3),\n\t.G(N2),\n\t.Q(Q));\n   AND2_X1 U3 (.A1(RST),\n\t.A2(D),\n\t.ZN(N3));\nendmodule",
+    "token_count": 44
+}

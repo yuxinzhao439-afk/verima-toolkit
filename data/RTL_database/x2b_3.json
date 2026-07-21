@@ -1,0 +1,26 @@
+{
+    "module_name": "x2b",
+    "ports": [
+        {
+            "name": "inp",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "invalid",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "op",
+            "direction": "output",
+            "bit_width": 4
+        }
+    ],
+    "comments": [
+        "///////////////////"
+    ],
+    "verilog_code": "module x2b(\n    input [3:0] inp,\n    output reg invalid,\n    output reg [3:0] op\n    );\n    always@(*)\n    case(inp)\n       \n        4'b0011 : begin\n                     op = 4'b0000;\n                     invalid = 0;\n                  end\n        4'b0100 : begin\n                     op = 4'b0001;\n                     invalid = 0;\n                  end\n        4'b0101 : begin\n                     op = 4'b0010;\n                     invalid = 0;\n                  end\n        4'b0110 : begin\n                     op = 4'b0011;\n                     invalid = 0;\n                  end\n        4'b0111 : begin\n                     op = 4'b0100;\n                     invalid = 0;\n                  end\n        4'b1000 : begin\n                     op = 4'b0101;\n                     invalid = 0;\n                  end\n        4'b1001 : begin\n                     op = 4'b0110;\n                     invalid = 0;\n                  end\n        4'b1010 : begin\n                     op = 4'b0111;\n                     invalid = 0;\n                  end\n        4'b1011 : begin\n                     op = 4'b1000;\n                     invalid = 0;\n                  end\n        4'b1100 : begin\n                     op = 4'b1001;\n                     invalid = 0;\n                  end\n        default:begin\n              op = 8'bx;\n              invalid = 1 ;\n              end\n        endcase\nendmodule",
+    "token_count": 97,
+    "description": "The module subtracts 3 from a valid 4-bit input (ranging from 0011 to 1100) to produce a corresponding output and flags all other inputs as invalid."
+}

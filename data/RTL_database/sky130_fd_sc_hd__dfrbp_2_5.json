@@ -1,0 +1,34 @@
+{
+    "module_name": "sky130_fd_sc_hd__dfrbp_2",
+    "ports": [
+        {
+            "name": "Q",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "Q_N",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "CLK",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "D",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "RESET_B",
+            "direction": "input",
+            "bit_width": 1
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module sky130_fd_sc_hd__dfrbp_2 (\n    Q      ,\n    Q_N    ,\n    CLK    ,\n    D      ,\n    RESET_B,\n    VPWR   ,\n    VGND   ,\n    VPB    ,\n    VNB\n);\n\n    output Q      ;\n    output Q_N    ;\n    input  CLK    ;\n    input  D      ;\n    input  RESET_B;\n    input  VPWR   ;\n    input  VGND   ;\n    input  VPB    ;\n    input  VNB    ;\n    sky130_fd_sc_hd__dfrbp base (\n        .Q(Q),\n        .Q_N(Q_N),\n        .CLK(CLK),\n        .D(D),\n        .RESET_B(RESET_B),\n        .VPWR(VPWR),\n        .VGND(VGND),\n        .VPB(VPB),\n        .VNB(VNB)\n    );\n\nendmodule",
+    "token_count": 50,
+    "description": "This module instantiates a base D-type flip-flop with an active-low asynchronous reset, clock, and data inputs, generating both normal and complementary outputs while interfacing with power, ground, and substrate connections."
+}

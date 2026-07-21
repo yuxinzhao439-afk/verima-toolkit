@@ -1,0 +1,70 @@
+{
+    "module_name": "Accumulator",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "rstn",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "en",
+            "direction": "input",
+            "bit_width": 2
+        },
+        {
+            "name": "in0",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "in1",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "in2",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "in3",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "ready",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "done",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "final_out",
+            "direction": "output",
+            "bit_width": 64
+        }
+    ],
+    "comments": [
+        "///////////////////",
+        "\u00e6\u008e\u00a7\u00e5\u0088\u00b6\u00e4\u00bf\u00a1\u00e5\u008f\u00b7\u00ef\u00bc\u008c\u00e5\u0086\u00b3\u00e5\u00ae\u009a\u00e6\u0098\u00af\u00e5\u0090\u00a6\u00e8\u00bf\u009b\u00e8\u00a1\u008c\u00e7\u00b4\u00af\u00e5\u008a\u00a0\u00e4\u00b8\u008e\u00e7\u00b4\u00af\u00e5\u008a\u00a0\u00e5\u00bd\u00a2\u00e5\u00bc\u008f",
+        "\u00e7\u00ac\u00ac\u00e4\u00b8\u0080\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "\u00e7\u00ac\u00ac\u00e4\u00ba\u008c\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "\u00e7\u00ac\u00ac\u00e4\u00b8\u0089\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "\u00e7\u00ac\u00ac\u00e5\u009b\u009b\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "\u00e6\u009c\u0080\u00e7\u00bb\u0088\u00e7\u00b4\u00af\u00e5\u008a\u00a0\u00e8\u00be\u0093\u00e5\u0087\u00ba\u00ef\u00bc\u0088\u00e5\u009b\u009b\u00e4\u00b8\u00aa16\u00e4\u00bd\u008d\u00e6\u0095\u00b0\u00e6\u008d\u00ae\u00e7\u009a\u0084\u00e5\u0092\u008c\u00ef\u00bc\u0089",
+        "\u00e7\u00ac\u00ac\u00e4\u00b8\u0080\u00e5\u00b1\u0082\u00ef\u00bc\u009a\u00e4\u00b8\u00a4\u00e4\u00b8\u00a4\u00e7\u009b\u00b8\u00e5\u008a",
+        "\u00e7\u00ac\u00ac\u00e4\u00ba\u008c\u00e5\u00b1\u0082\u00ef\u00bc\u009a\u00e7\u009b\u00b8\u00e5\u008a\u00a0sum1\u00e5\u0092\u008csum2",
+        "\u00e8\u00be\u0093\u00e5\u0087\u00ba\u00e6\u008e\u00a7\u00e5\u0088\u00b6"
+    ],
+    "verilog_code": "module Accumulator(\n    input wire clk,\n    input wire rstn,\n    input wire [1:0]  en,         // \u00e6\u008e\u00a7\u00e5\u0088\u00b6\u00e4\u00bf\u00a1\u00e5\u008f\u00b7\u00ef\u00bc\u008c\u00e5\u0086\u00b3\u00e5\u00ae\u009a\u00e6\u0098\u00af\u00e5\u0090\u00a6\u00e8\u00bf\u009b\u00e8\u00a1\u008c\u00e7\u00b4\u00af\u00e5\u008a\u00a0\u00e4\u00b8\u008e\u00e7\u00b4\u00af\u00e5\u008a\u00a0\u00e5\u00bd\u00a2\u00e5\u00bc\u008f\n    input wire [15:0] in0,        // \u00e7\u00ac\u00ac\u00e4\u00b8\u0080\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n    input wire [15:0] in1,        // \u00e7\u00ac\u00ac\u00e4\u00ba\u008c\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n    input wire [15:0] in2,        // \u00e7\u00ac\u00ac\u00e4\u00b8\u0089\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n    input wire [15:0] in3,        // \u00e7\u00ac\u00ac\u00e5\u009b\u009b\u00e4\u00b8\u00aa\u00e8\u00be\u0093\u00e5\u0085\u00a5\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n    input wire        ready,\n    output reg        done,\n    // output reg [1:0]  status,     // \u00e8\u00be\u0093\u00e5\u0087\u00ba\u00e7\u009a\u0084\u00e7\u008a\u00b6\u00e6\u0080\u0081\n    output reg [63:0] final_out   // \u00e6\u009c\u0080\u00e7\u00bb\u0088\u00e7\u00b4\u00af\u00e5\u008a\u00a0\u00e8\u00be\u0093\u00e5\u0087\u00ba\u00ef\u00bc\u0088\u00e5\u009b\u009b\u00e4\u00b8\u00aa16\u00e4\u00bd\u008d\u00e6\u0095\u00b0\u00e6\u008d\u00ae\u00e7\u009a\u0084\u00e5\u0092\u008c\u00ef\u00bc\u0089\n);\n\n    reg [15:0] sum1;\n    reg [15:0] sum2;\n    reg [15:0] sum3;\n\n    reg [63:0] tmp_out;\n\n    // \u00e7\u00ac\u00ac\u00e4\u00b8\u0080\u00e5\u00b1\u0082\u00ef\u00bc\u009a\u00e4\u00b8\u00a4\u00e4\u00b8\u00a4\u00e7\u009b\u00b8\u00e5\u008a\u00a0\n    always @(posedge clk or negedge rstn) begin\n        if (!rstn) begin\n            sum1 <= 16'd0;\n            sum2 <= 16'd0;\n        end else if (en[0]&ready) begin\n            sum1 <= in0 + in1;\n            sum2 <= in2 + in3;\n        end\n    end\n\n    // \u00e7\u00ac\u00ac\u00e4\u00ba\u008c\u00e5\u00b1\u0082\u00ef\u00bc\u009a\u00e7\u009b\u00b8\u00e5\u008a\u00a0sum1\u00e5\u0092\u008csum2\n    always @(posedge clk or negedge rstn) begin\n        if (!rstn) begin\n            sum3 <= 16'd0;\n        end else if (en[1]&ready) begin\n            sum3 <= sum1 + sum2;\n        end\n    end\n\n    always@(*) begin\n        case(en)\n            2'b00: tmp_out = {in0, in1, in2, in3};\n            2'b01: tmp_out = {32'b0, sum1, sum2};\n            2'b11: tmp_out = {48'b0, sum3};\n            default: tmp_out = 64'b0;\n        endcase\n    end\n    \n    // \u00e8\u00be\u0093\u00e5\u0087\u00ba\u00e6\u008e\u00a7\u00e5\u0088\u00b6\n    always @(posedge clk or negedge rstn) begin\n        if (!rstn) begin\n            final_out <= 16'd0;\n            done <= 0;\n        end else begin\n            final_out <= tmp_out;\n            done <= 1;\n        end\n    end\n\nendmodule",
+    "token_count": 208,
+    "description": "The module conditionally accumulates four 16-bit inputs into pairwise and final sums based on enable signals, then outputs either the raw inputs, intermediate sums, or the total sum as a 64-bit result, asserting a done flag."
+}

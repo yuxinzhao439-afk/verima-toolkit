@@ -1,0 +1,43 @@
+# Python/runtime artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local editor/agent state
+.idea/
+.agents/
+.codex/
+
+# Generated experiment outputs
+result/
+testRes/
+temp/
+tmp/
+harnessfix_runs/
+*.vcd
+parser.out
+parsetab.py
+
+# Optional/non-bundled datasets and knowledge-build artifacts
+data/*.v
+data/RealBench/
+data/raw/
+data/vectorstore/
+data/test/
+data/VerilogEval_1/
+data/RTLLM/
+data/RTLLM未通过/
+reference/
+
+# Model/run output directories
+deepseek-v4-flash/
+gemini-2.5-flash/
+claude-sonnet-4.6/
+gpt-4o-mini/

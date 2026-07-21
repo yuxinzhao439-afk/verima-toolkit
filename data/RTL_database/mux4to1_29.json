@@ -1,0 +1,39 @@
+{
+    "module_name": "mux4to1",
+    "ports": [
+        {
+            "name": "a",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "b",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "c",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "d",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "s",
+            "direction": "input",
+            "bit_width": 2
+        },
+        {
+            "name": "y",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module mux4to1(a,b,c,d,s,y);\ninput a,b,c,d;\ninput [1:0]s;\noutput reg y; \nalways@(*) \nbegin \ncase(s) \n2'b00:y=a;\n2'b01:y=b;\n2'b10:y=c;\n2'b11:y=d;\nendcase\nend\nendmodule",
+    "token_count": 39,
+    "description": "This module implements a 4-to-1 multiplexer that selects one of four one-bit data inputs (a, b, c, or d) based on the two-bit select input s, outputting the chosen input as y."
+}

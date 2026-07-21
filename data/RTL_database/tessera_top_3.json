@@ -1,0 +1,496 @@
+{
+    "module_name": "tessera_top",
+    "ports": [
+        {
+            "name": "sys_reset_n",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sys_init_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sys_clk0",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sys_clk1",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sys_clk2",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sys_clk3",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_txd",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_rxd",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_rts_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_cts_n",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_dtr_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_dsr_n",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_dcd_n",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "uart_ri_n",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs2_rstdrv",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs2_int",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs2_dir",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs2_g_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs2_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs2_iochrdy",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs1_rst_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs1_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs1_rdy",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_cs0_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_we_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_oe_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "mem_a",
+            "direction": "output",
+            "bit_width": 23
+        },
+        {
+            "name": "mem_d",
+            "direction": "inout",
+            "bit_width": 8
+        },
+        {
+            "name": "sdram0_clk",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram0_cke",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram0_cs_n",
+            "direction": "output",
+            "bit_width": 2
+        },
+        {
+            "name": "sdram0_ras_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram0_cas_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram0_we_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram0_dqm",
+            "direction": "output",
+            "bit_width": 2
+        },
+        {
+            "name": "sdram0_ba",
+            "direction": "output",
+            "bit_width": 2
+        },
+        {
+            "name": "sdram0_a",
+            "direction": "output",
+            "bit_width": 13
+        },
+        {
+            "name": "sdram0_d",
+            "direction": "inout",
+            "bit_width": 16
+        },
+        {
+            "name": "sdram1_clk",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram1_cke",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram1_cs_n",
+            "direction": "output",
+            "bit_width": 2
+        },
+        {
+            "name": "sdram1_ras_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram1_cas_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram1_we_n",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "sdram1_dqm",
+            "direction": "output",
+            "bit_width": 2
+        },
+        {
+            "name": "sdram1_ba",
+            "direction": "output",
+            "bit_width": 2
+        },
+        {
+            "name": "sdram1_a",
+            "direction": "output",
+            "bit_width": 13
+        },
+        {
+            "name": "sdram1_d",
+            "direction": "inout",
+            "bit_width": 16
+        },
+        {
+            "name": "vga_clkp",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "vga_clkn",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "vga_hsync",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "vga_vsync",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "vga_blank",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "vga_d",
+            "direction": "output",
+            "bit_width": 24
+        },
+        {
+            "name": "misc_gpio",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "misc_tp",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "jtag_tms,",
+        "jtag_tck,",
+        "jtag_trst,",
+        "jtag_tdi,",
+        "jtag_tdo,",
+        "",
+        "misc",
+        "XT 20MHz(pos)",
+        "XT 20MHz(neg)",
+        "XT 6MHz(pos)",
+        "XT 6MHz(neg)",
+        "input\t\tjtag_tms;",
+        "input\t\tjtag_tck;",
+        "input\t\tjtag_trst;",
+        "input\t\tjtag_tdi;",
+        "output\t\tjtag_tdo;",
+        "",
+        "misc",
+        "JTAG OE control",
+        "wire\t\tjtag_tdo_oe;",
+        "wire\t\tjtag_tdo_o;",
+        "assign jtag_tdo = (jtag_tdo_oe) ? jtag_tdo_o: 1'bz;",
+        "OE control PAD for SDRAM",
+        "OE control PAD for MEM-BUS",
+        "PLL_A",
+        "wire\t\tsys_pll_a_clk;",
+        "wire\t\tsys_pll_a_locked;",
+        "pllx7per8_20to17_50\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx1_20to20\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx5per4_20to25\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx3per2_20to30\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx7per4_20to35\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.locked(sys_pll_a_locked));",
+        "pllx2_20to40\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx5per2_20to50\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx3_20to60\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx7per2_20to70\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx4_20to80\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "pllx6_20to120\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));",
+        "PLL_B",
+        "wire\t\tsys_pll_b_clk;",
+        "wire\t\tsys_pll_b_locked;",
+        "pllx7per8_20to17_50\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk),.locked(sys_pll_b_locked));",
+        "pllx1_20to20\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx5per4_20to25\ti_pll_c (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx3per2_20to30\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx7per4_20to35\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx2_20to40\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx5per2_20to50\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx3_20to60\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx7per2_20to70\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx4_20to80\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "pllx6_20to120\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));",
+        "////////////////////////////////////////////",
+        "Single PLL",
+        "ExternalPin",
+        "sys_clk0: OpenRiscCPU,WinsBoneBus,VGA,Flash,SDRAM",
+        "sys_clk1: not use",
+        "sys_clk2: not use",
+        "sys_clk3: not use",
+        "////////////////////////////////////////////",
+        "CLOCK SPEC:[CPU][WB][FLASH][SDRAM][VGA]",
+        "`define CLOCK_30_30_50_50_25",
+        "`define CLOCK_25_25_60_60_25",
+        "`define CLOCK_35_35_70_70_35",
+        "`define CLOCK_40_20_40_40_40",
+        "`define CLOCK_35_17P5_35_35_35",
+        "x1",
+        "wire\t\tsys_pll_b_clk_div;",
+        "div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));",
+        "VESA 800x525(-4) just 60Hz at 25MHz",
+        "VESA 800x525(-4) just 60Hz at 25MHz,not related clock,but skew is ok.",
+        "wire\t\tsys_pll_b_clk_div;",
+        "div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));",
+        "VESA 800x525(-4) just 60Hz at 25MHz",
+        "wire\t\tsys_pll_b_clk_div;",
+        "div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));",
+        "VESA 800x525(-4) just 60Hz at 25MHz",
+        "x2",
+        "wire\t\tsys_pll_b_clk_div;",
+        "wire\t\tsys_pll_0_locked;",
+        "wire\t\tsys_pll_1_locked;",
+        "assign sys_pll_locked\t= sys_pll_0_locked || sys_pll_1_locked;",
+        "div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));",
+        "related clock",
+        "related clock",
+        "VGA illegal size((800+480-32 )x521) near 60Hz at 40MHz",
+        "wire\t\tsys_pll_b_clk_div;",
+        "related clock",
+        "related clock",
+        "VGA illegal size((800+480-192 )x521) near 60Hz at 35MHz",
+        "////////////////////////////////////////////",
+        "ExternalPin",
+        "sys_clk0: OpenRiscCPU,WinsBoneBus",
+        "sys_clk1: not use",
+        "sys_clk2: VGA,Flash,SDRAM(need external OSC)",
+        "sys_clk3: not use",
+        "////////////////////////////////////////////",
+        "Reference",
+        "OpenRisc CPU\t:40MHz",
+        "WishBone BUS\t:20MHz",
+        "Reference",
+        "Flash,SDRAM\t:75MHz",
+        "VGA\t\t:25MHz",
+        "Reset",
+        "wire\t\tsys_reset;",
+        "assign sys_reset = (!sys_reset_n) || (!sys_pll_locked);",
+        "OR1200 Clock and ResetRelease",
+        "WishBone Clock and ResetRelease",
+        "always @(posedge sys_or1200_clk) sys_or1200_res_mt <= {sys_or1200_res_mt[0],sys_reset};",
+        "always @(negedge sys_or1200_clk) sys_or1200_res    <= #1 sys_or1200_res_mt[1];",
+        "neg release",
+        "neg release",
+        "External-Memory-Bus Clock and ResetRelease",
+        "neg release",
+        "SDRAM Clock and ResetRelease",
+        "neg release",
+        "VGA Clock and ResetRelease",
+        "neg release",
+        "sdram re-sync",
+        "50MHz(retiming 100MHz))",
+        "reg\t[1:0]\tdummy_a;",
+        "reg\t[1:0]\tdummy_b;",
+        "wire\t\tlocal_sdram1_clk;",
+        "wire\t\tlocal_sdram0_clk;",
+        "reg\t\tsync1_sdram1_clk;",
+        "reg\t\tsync1_sdram0_clk;",
+        "reg\t\tsync2_sdram1_clk;",
+        "reg\t\tsync2_sdram0_clk;",
+        "reg\t[15:0]\tsnap1_sdram1_d;",
+        "reg\t[15:0]\tsnap1_sdram0_d;",
+        "reg\t[15:0]\tsnap2_sdram1_d;",
+        "reg\t[15:0]\tsnap2_sdram0_d;",
+        "assign sdram1_clk = sync2_sdram1_clk;",
+        "assign sdram0_clk = sync2_sdram0_clk;",
+        "always @(negedge sys_pll_b_clk) dummy_a <= {dummy_a[0],misc_gpio[0]};",
+        "always @(negedge sys_pll_b_clk) dummy_b <= {dummy_b[0],misc_gpio[1]};",
+        "always @(negedge sys_pll_b_clk) sync1_sdram1_clk <= local_sdram1_clk && dummy_a[1];\t// negedge its dummy to insert other ff",
+        "always @(negedge sys_pll_b_clk) sync1_sdram0_clk <= local_sdram0_clk && dummy_b[1];\t// negedge its dummy to insert other ff",
+        "always @(posedge sys_pll_b_clk) sync2_sdram1_clk <= sync1_sdram1_clk;\t\t\t// posedge",
+        "always @(posedge sys_pll_b_clk) sync2_sdram0_clk <= sync1_sdram0_clk;\t\t\t// posedge",
+        "always @(posedge sys_pll_b_clk) snap1_sdram1_d  <= sdram1_d;\t\t\t\t// posedge",
+        "always @(posedge sys_pll_b_clk) snap1_sdram0_d  <= sdram0_d;\t\t\t\t// posedge",
+        "always @(negedge sys_pll_b_clk) snap2_sdram1_d  <= snap1_sdram1_d;\t\t\t// negedge",
+        "always @(negedge sys_pll_b_clk) snap2_sdram0_d  <= snap1_sdram0_d;\t\t\t// negedge",
+        "simple snap",
+        "global signal,may be fast",
+        "global signal,may be fast",
+        "to snap,same sdram_clk(sdram1_clk->sys_sdram_clk)",
+        "to snap,same sdram_clk(sdram0_clk->sys_sdram_clk)",
+        "25MHz(retiming 50MHz)",
+        "reg\t[1:0]\tdummy;",
+        "wire\t\tlocal_vga_clk;",
+        "reg\t\tsync1_vga_clkp;",
+        "reg\t\tsync1_vga_clkn;",
+        "reg\t\tsync2_vga_clkp;",
+        "reg\t\tsync2_vga_clkn;",
+        "always @(negedge sys_pll_a_clk) dummy <= {dummy[0],misc_gpio[2]};",
+        "always @(negedge sys_pll_a_clk) sync1_vga_clkp <= local_vga_clk && dummy[1];\t\t// negedge its dummy to insert other ff",
+        "always @(negedge sys_pll_a_clk) sync1_vga_clkn <= (!local_vga_clk) && dummy[1];\t\t// negedge its dummy to insert other ff",
+        "always @(posedge sys_pll_a_clk) sync2_vga_clkp <= sync1_vga_clkp;\t\t\t// posedge",
+        "always @(posedge sys_pll_a_clk) sync2_vga_clkn <= sync1_vga_clkn;\t\t\t// posedge",
+        "assign vga_clkp = sync2_vga_clkp;",
+        "assign vga_clkn = sync2_vga_clkn;",
+        "simple snap",
+        "assign vga_clkn = local_vga_clk;",
+        "bus mode",
+        "assign sys_clmode = 2'b00;",
+        "assign sys_clmode = 2'b01;",
+        "clmode=2'b00=>DIV=1,so impliment is SAME-CLK! WBCLK=CPUCLK.",
+        "same-posedge-phase is ok....",
+        "clmode=2'b01=>DIV=2,WBCLK=(1/2)CPUCLK",
+        "clmode=2'b10=>NA",
+        "clmode=2'b11=>DIV=4,WBCLK=(1/4)CPUCLK",
+        "wire\t[1:0]\tlocal_sdram0_cs_n;",
+        "wire\t[1:0]\tlocal_sdram1_cs_n;",
+        "system",
+        "jtag(not-used)",
+        "jtag_tms",
+        "jtag_tck",
+        "jtag_trst",
+        "jtag_tdi",
+        "not used",
+        "jtag_tdo_o",
+        "not used",
+        "jtag_tdo_oe",
+        "uart",
+        "mem-bus",
+        "sdram0",
+        ".sdram0_clk(\tsdram0_clk),",
+        "phase-shift",
+        ".sdram0_d_i(\tsdram0_d),",
+        "pre-register",
+        "sdram1",
+        ".sdram1_clk(\tsdram1_clk),",
+        "phase-shift",
+        ".sdram1_d_i(\tsdram1_d),",
+        "pre-register",
+        "vga",
+        "tet",
+        "not-fix(output-pin-clamp)",
+        "to re-config",
+        "LED on:0 off:1",
+        "assign sdram0_cs_n[0]\t= local_sdram0_cs_n[0];",
+        "assign sdram0_cs_n[1]\t= 1'b1;",
+        "assign sdram1_cs_n[0]\t= local_sdram1_cs_n[0];",
+        "assign sdram1_cs_n[1]\t= 1'b1;"
+    ],
+    "verilog_code": "module tessera_top (\n\t//\n\tsys_reset_n,\n\tsys_init_n,\n\tsys_clk0,\n\tsys_clk1,\n\tsys_clk2,\n\tsys_clk3,\n\t//\n//\tjtag_tms,\n//\tjtag_tck,\n//\tjtag_trst,\n//\tjtag_tdi,\n//\tjtag_tdo,\n\t//\n\tuart_txd,\n\tuart_rxd,\n\tuart_rts_n,\n\tuart_cts_n,\n\tuart_dtr_n,\n\tuart_dsr_n,\n\tuart_dcd_n,\n\tuart_ri_n,\n\t//\n\tmem_cs2_rstdrv,\n\tmem_cs2_int,\n\tmem_cs2_dir,\n\tmem_cs2_g_n,\n\tmem_cs2_n,\n\tmem_cs2_iochrdy,\n\tmem_cs1_rst_n,\n\tmem_cs1_n,\n\tmem_cs1_rdy,\n\tmem_cs0_n,\n\tmem_we_n,\n\tmem_oe_n,\n\tmem_a,\n\tmem_d,\n\t//\t\n\tsdram0_clk,\n\tsdram0_cke,\n\tsdram0_cs_n,\n\tsdram0_ras_n,\n\tsdram0_cas_n,\n\tsdram0_we_n,\n\tsdram0_dqm,\n\tsdram0_ba,\n\tsdram0_a,\n\tsdram0_d,\n\t//\n\tsdram1_clk,\n\tsdram1_cke,\n\tsdram1_cs_n,\n\tsdram1_ras_n,\n\tsdram1_cas_n,\n\tsdram1_we_n,\n\tsdram1_dqm,\n\tsdram1_ba,\n\tsdram1_a,\n\tsdram1_d,\n\t//\n\tvga_clkp,\n\tvga_clkn,\n\tvga_hsync,\n\tvga_vsync,\n\tvga_blank,\n\tvga_d,\n\t// misc\n\tmisc_gpio,\n\tmisc_tp\n);\n\n\t//\n\tinput\t\tsys_reset_n;\n\toutput\t\tsys_init_n;\n\tinput\t\tsys_clk0;\t// XT 20MHz(pos)\n\tinput\t\tsys_clk1;\t// XT 20MHz(neg)\n\tinput\t\tsys_clk2;\t// XT 6MHz(pos)\n\tinput\t\tsys_clk3;\t// XT 6MHz(neg)\n\t//\n//\tinput\t\tjtag_tms;\n//\tinput\t\tjtag_tck;\n//\tinput\t\tjtag_trst;\n//\tinput\t\tjtag_tdi;\n//\toutput\t\tjtag_tdo;\n\t//\n\toutput\t\tuart_txd;\n\tinput\t\tuart_rxd;\n\toutput\t\tuart_rts_n;\n\tinput\t\tuart_cts_n;\n\toutput\t\tuart_dtr_n;\n\tinput\t\tuart_dsr_n;\n\tinput\t\tuart_dcd_n;\n\tinput\t\tuart_ri_n;\n\t//\n\toutput\t\tmem_cs2_rstdrv;\n\tinput\t\tmem_cs2_int;\n\toutput\t\tmem_cs2_dir;\n\toutput\t\tmem_cs2_g_n;\n\toutput\t\tmem_cs2_n;\n\tinput\t\tmem_cs2_iochrdy;\n\toutput\t\tmem_cs1_rst_n;\n\toutput\t\tmem_cs1_n;\n\tinput\t\tmem_cs1_rdy;\n\toutput\t\tmem_cs0_n;\n\toutput\t\tmem_we_n;\n\toutput\t\tmem_oe_n;\n\toutput\t[22:0]\tmem_a;\n\tinout\t[7:0]\tmem_d;\n\t//\t\n\toutput\t\tsdram0_clk;\n\toutput\t\tsdram0_cke;\n\toutput\t[1:0]\tsdram0_cs_n;\n\toutput\t\tsdram0_ras_n;\n\toutput\t\tsdram0_cas_n;\n\toutput\t\tsdram0_we_n;\n\toutput\t[1:0]\tsdram0_dqm;\n\toutput\t[1:0]\tsdram0_ba;\n\toutput\t[12:0]\tsdram0_a;\n\tinout\t[15:0]\tsdram0_d;\n\t//\n\toutput\t\tsdram1_clk;\n\toutput\t\tsdram1_cke;\n\toutput\t[1:0]\tsdram1_cs_n;\n\toutput\t\tsdram1_ras_n;\n\toutput\t\tsdram1_cas_n;\n\toutput\t\tsdram1_we_n;\n\toutput\t[1:0]\tsdram1_dqm;\n\toutput\t[1:0]\tsdram1_ba;\n\toutput\t[12:0]\tsdram1_a;\n\tinout\t[15:0]\tsdram1_d;\n\t//\n\toutput\t\tvga_clkp;\n\toutput\t\tvga_clkn;\n\toutput\t\tvga_hsync;\n\toutput\t\tvga_vsync;\n\toutput\t\tvga_blank;\n\toutput\t[23:0]\tvga_d;\n\t// misc\n\tinput\t[3:0]\tmisc_gpio;\n\toutput\t\tmisc_tp;\n\n\t// JTAG OE control\n//\twire\t\tjtag_tdo_oe;\n//\twire\t\tjtag_tdo_o;\n//\tassign jtag_tdo = (jtag_tdo_oe) ? jtag_tdo_o: 1'bz;\n\n\t// OE control PAD for SDRAM\n\twire\t[15:0]\tsdram0_d_oe;\n\twire\t[15:0]\tsdram0_d_o;\n\twire\t[15:0]\tsdram1_d_oe;\n\twire\t[15:0]\tsdram1_d_o;\n\tassign sdram0_d[15] = (sdram0_d_oe[15]) ? sdram0_d_o[15]: 1'bz;\n\tassign sdram0_d[14] = (sdram0_d_oe[14]) ? sdram0_d_o[14]: 1'bz;\n\tassign sdram0_d[13] = (sdram0_d_oe[13]) ? sdram0_d_o[13]: 1'bz;\n\tassign sdram0_d[12] = (sdram0_d_oe[12]) ? sdram0_d_o[12]: 1'bz;\n\tassign sdram0_d[11] = (sdram0_d_oe[11]) ? sdram0_d_o[11]: 1'bz;\n\tassign sdram0_d[10] = (sdram0_d_oe[10]) ? sdram0_d_o[10]: 1'bz;\n\tassign sdram0_d[9]  = (sdram0_d_oe[9] ) ? sdram0_d_o[9] : 1'bz;\n\tassign sdram0_d[8]  = (sdram0_d_oe[8] ) ? sdram0_d_o[8] : 1'bz;\n\tassign sdram0_d[7]  = (sdram0_d_oe[7] ) ? sdram0_d_o[7] : 1'bz;\n\tassign sdram0_d[6]  = (sdram0_d_oe[6] ) ? sdram0_d_o[6] : 1'bz;\n\tassign sdram0_d[5]  = (sdram0_d_oe[5] ) ? sdram0_d_o[5] : 1'bz;\n\tassign sdram0_d[4]  = (sdram0_d_oe[4] ) ? sdram0_d_o[4] : 1'bz;\n\tassign sdram0_d[3]  = (sdram0_d_oe[3] ) ? sdram0_d_o[3] : 1'bz;\n\tassign sdram0_d[2]  = (sdram0_d_oe[2] ) ? sdram0_d_o[2] : 1'bz;\n\tassign sdram0_d[1]  = (sdram0_d_oe[1] ) ? sdram0_d_o[1] : 1'bz;\n\tassign sdram0_d[0]  = (sdram0_d_oe[0] ) ? sdram0_d_o[0] : 1'bz;\n\tassign sdram1_d[15] = (sdram1_d_oe[15]) ? sdram1_d_o[15]: 1'bz;\n\tassign sdram1_d[14] = (sdram1_d_oe[14]) ? sdram1_d_o[14]: 1'bz;\n\tassign sdram1_d[13] = (sdram1_d_oe[13]) ? sdram1_d_o[13]: 1'bz;\n\tassign sdram1_d[12] = (sdram1_d_oe[12]) ? sdram1_d_o[12]: 1'bz;\n\tassign sdram1_d[11] = (sdram1_d_oe[11]) ? sdram1_d_o[11]: 1'bz;\n\tassign sdram1_d[10] = (sdram1_d_oe[10]) ? sdram1_d_o[10]: 1'bz;\n\tassign sdram1_d[9]  = (sdram1_d_oe[9] ) ? sdram1_d_o[9] : 1'bz;\n\tassign sdram1_d[8]  = (sdram1_d_oe[8] ) ? sdram1_d_o[8] : 1'bz;\n\tassign sdram1_d[7]  = (sdram1_d_oe[7] ) ? sdram1_d_o[7] : 1'bz;\n\tassign sdram1_d[6]  = (sdram1_d_oe[6] ) ? sdram1_d_o[6] : 1'bz;\n\tassign sdram1_d[5]  = (sdram1_d_oe[5] ) ? sdram1_d_o[5] : 1'bz;\n\tassign sdram1_d[4]  = (sdram1_d_oe[4] ) ? sdram1_d_o[4] : 1'bz;\n\tassign sdram1_d[3]  = (sdram1_d_oe[3] ) ? sdram1_d_o[3] : 1'bz;\n\tassign sdram1_d[2]  = (sdram1_d_oe[2] ) ? sdram1_d_o[2] : 1'bz;\n\tassign sdram1_d[1]  = (sdram1_d_oe[1] ) ? sdram1_d_o[1] : 1'bz;\n\tassign sdram1_d[0]  = (sdram1_d_oe[0] ) ? sdram1_d_o[0] : 1'bz;\n\n\t// OE control PAD for MEM-BUS\n\twire\t[7:0]\tmem_d_oe;\n\twire\t[7:0]\tmem_d_o;\n\tassign mem_d[7]\t= (mem_d_oe[7]) ? mem_d_o[7]: 1'bz;\n\tassign mem_d[6] = (mem_d_oe[6]) ? mem_d_o[6]: 1'bz;\n\tassign mem_d[5] = (mem_d_oe[5]) ? mem_d_o[5]: 1'bz;\n\tassign mem_d[4] = (mem_d_oe[4]) ? mem_d_o[4]: 1'bz;\n\tassign mem_d[3] = (mem_d_oe[3]) ? mem_d_o[3]: 1'bz;\n\tassign mem_d[2] = (mem_d_oe[2]) ? mem_d_o[2]: 1'bz;\n\tassign mem_d[1] = (mem_d_oe[1]) ? mem_d_o[1]: 1'bz;\n\tassign mem_d[0] = (mem_d_oe[0]) ? mem_d_o[0]: 1'bz;\n\t\n\n// PLL_A\n\t//wire\t\tsys_pll_a_clk;\n\t//wire\t\tsys_pll_a_locked;\n\t//pllx7per8_20to17_50\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx1_20to20\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx5per4_20to25\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx3per2_20to30\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx7per4_20to35\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.locked(sys_pll_a_locked));\n\t//pllx2_20to40\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx5per2_20to50\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx3_20to60\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx7per2_20to70\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx4_20to80\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n\t//pllx6_20to120\t\ti_pll_a (.inclk0(sys_clk0),.c0(sys_pll_a_clk));\n// PLL_B\n\t//wire\t\tsys_pll_b_clk;\n\t//wire\t\tsys_pll_b_locked;\n\t//pllx7per8_20to17_50\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk),.locked(sys_pll_b_locked));\n\t//pllx1_20to20\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx5per4_20to25\ti_pll_c (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx3per2_20to30\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx7per4_20to35\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx2_20to40\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx5per2_20to50\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx3_20to60\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx7per2_20to70\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx4_20to80\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\t//pllx6_20to120\t\ti_pll_b (.inclk0(sys_clk0),.c0(sys_pll_b_clk));\n\n\twire\t[1:0]\tsys_clmode;\n\twire\t\tsys_or1200_clk;\n\twire\t\tsys_wb_clk;\n\twire\t\tsys_mem_clk;\n\twire\t\tsys_sdram_clk;\n\twire\t\tsys_vga_clk;\n\twire\t\tsys_pll_locked;\n\n//////////////////////////////////////////////\n// Single PLL\n// ExternalPin\n//\tsys_clk0: OpenRiscCPU,WinsBoneBus,VGA,Flash,SDRAM\n//\tsys_clk1: not use\n//\tsys_clk2: not use\n//\tsys_clk3: not use\n//////////////////////////////////////////////\n// CLOCK SPEC:[CPU][WB][FLASH][SDRAM][VGA]\n`define CLOCK_25_25_50_50_25\n//`define CLOCK_30_30_50_50_25\n//`define CLOCK_25_25_60_60_25\n//`define CLOCK_35_35_70_70_35\n\n//`define CLOCK_40_20_40_40_40\n//`define CLOCK_35_17P5_35_35_35\n\n// x1\n`ifdef CLOCK_25_25_50_50_25\n\twire\t\tsys_pll_a_clk;\n\twire\t\tsys_pll_b_clk;\n\t//wire\t\tsys_pll_b_clk_div;\n\tpll_20to25AND50 i_pll (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.c1(sys_pll_b_clk),.locked(sys_pll_locked));\n\t//div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));\n\tassign sys_clmode\t= 2'b00;\n\tassign sys_or1200_clk\t= sys_pll_a_clk;\n\tassign sys_wb_clk\t= sys_pll_a_clk;\n\tassign sys_mem_clk\t= sys_pll_b_clk;\n\tassign sys_sdram_clk\t= sys_pll_b_clk;\n\tassign sys_vga_clk\t= sys_pll_a_clk; // VESA 800x525(-4) just 60Hz at 25MHz\n`endif\n`ifdef CLOCK_30_30_50_50_25\n\twire\t\tsys_pll_a_clk;\n\twire\t\tsys_pll_b_clk;\n\twire\t\tsys_pll_b_clk_div;\n\tpll_20to30AND50 i_pll (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.c1(sys_pll_b_clk),.locked(sys_pll_locked));\n\tdiv\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));\n\tassign sys_clmode\t= 2'b00;\n\tassign sys_or1200_clk\t= sys_pll_a_clk;\n\tassign sys_wb_clk\t= sys_pll_a_clk;\n\tassign sys_mem_clk\t= sys_pll_b_clk;\n\tassign sys_sdram_clk\t= sys_pll_b_clk;\n\tassign sys_vga_clk\t= sys_pll_b_clk_div; // VESA 800x525(-4) just 60Hz at 25MHz,not related clock,but skew is ok.\n`endif\n`ifdef CLOCK_25_25_60_60_25\n\twire\t\tsys_pll_a_clk;\n\twire\t\tsys_pll_b_clk;\n\t//wire\t\tsys_pll_b_clk_div;\n\tpll_20to25AND60 i_pll (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.c1(sys_pll_b_clk),.locked(sys_pll_locked));\n\t//div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));\n\tassign sys_clmode\t= 2'b00;\n\tassign sys_or1200_clk\t= sys_pll_a_clk;\n\tassign sys_wb_clk\t= sys_pll_a_clk;\n\tassign sys_mem_clk\t= sys_pll_b_clk;\n\tassign sys_sdram_clk\t= sys_pll_b_clk;\n\tassign sys_vga_clk\t= sys_pll_a_clk; // VESA 800x525(-4) just 60Hz at 25MHz\n`endif\n`ifdef CLOCK_35_35_70_70_35\n\twire\t\tsys_pll_a_clk;\n\twire\t\tsys_pll_b_clk;\n\t//wire\t\tsys_pll_b_clk_div;\n\tpll_20to35AND70 i_pll (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.c1(sys_pll_b_clk),.locked(sys_pll_locked));\n\t//div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));\n\tassign sys_clmode\t= 2'b00;\n\tassign sys_or1200_clk\t= sys_pll_a_clk;\n\tassign sys_wb_clk\t= sys_pll_a_clk;\n\tassign sys_mem_clk\t= sys_pll_b_clk;\n\tassign sys_sdram_clk\t= sys_pll_b_clk;\n\tassign sys_vga_clk\t= sys_pll_a_clk; // VESA 800x525(-4) just 60Hz at 25MHz\n`endif\n\n// x2\n`ifdef CLOCK_40_20_40_40_40\n\twire\t\tsys_pll_a_clk;\n\twire\t\tsys_pll_b_clk;\n\t//wire\t\tsys_pll_b_clk_div;\n\t//wire\t\tsys_pll_0_locked;\n\t//wire\t\tsys_pll_1_locked;\n\tpll_20to20AND40 i_pll (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.c1(sys_pll_b_clk),.locked(sys_pll_locked));\n\t//assign sys_pll_locked\t= sys_pll_0_locked || sys_pll_1_locked;\n\t//div\t\ti_div (.clock(sys_pll_b_clk),.q(sys_pll_b_clk_div));\n\tassign sys_clmode\t= 2'b01;\n\tassign sys_or1200_clk\t= sys_pll_b_clk; // related clock\n\tassign sys_wb_clk\t= sys_pll_a_clk; // related clock\n\tassign sys_mem_clk\t= sys_pll_b_clk;\n\tassign sys_sdram_clk\t= sys_pll_b_clk;\n\tassign sys_vga_clk\t= sys_pll_b_clk; // VGA illegal size((800+480-32 )x521) near 60Hz at 40MHz\n`endif\n`ifdef CLOCK_35_17P5_35_35_35\n\twire\t\tsys_pll_a_clk;\n\twire\t\tsys_pll_b_clk;\n\t//wire\t\tsys_pll_b_clk_div;\n\twire\t\tsys_pll_0_locked;\n\twire\t\tsys_pll_1_locked;\n\tpll_20to17P5AND35 i_pll (.inclk0(sys_clk0),.c0(sys_pll_a_clk),.c1(sys_pll_b_clk),.locked(sys_pll_locked));\n\tassign sys_clmode\t= 2'b01;\n\tassign sys_or1200_clk\t= sys_pll_b_clk; // related clock\n\tassign sys_wb_clk\t= sys_pll_a_clk; // related clock\n\tassign sys_mem_clk\t= sys_pll_b_clk;\n\tassign sys_sdram_clk\t= sys_pll_b_clk;\n\tassign sys_vga_clk\t= sys_pll_b_clk; // VGA illegal size((800+480-192 )x521) near 60Hz at 35MHz\n`endif\n\n//////////////////////////////////////////////\n// ExternalPin\n//\tsys_clk0: OpenRiscCPU,WinsBoneBus\n//\tsys_clk1: not use\n//\tsys_clk2: VGA,Flash,SDRAM(need external OSC)\n//\tsys_clk3: not use\n//////////////////////////////////////////////\n`ifdef CLOCK_DOUBLE_40_20_75_75_25\n\twire\t\tsys_pll_0_locked;\n\twire\t\tsys_pll_1_locked;\n\tpll_Xto40AND20 i_pll_0 (\n\t\t.inclk0(\tsys_clk0),\t\t// Reference\n\t\t.c0(\t\tsys_pll_a_clk),\t\t// OpenRisc CPU\t:40MHz\n\t\t.c1(\t\tsys_pll_b_clk),\t\t// WishBone BUS\t:20MHz\n\t\t.locked(\tsys_pll_0_locked)\n\t);\n\tpll_Xto80AND25 i_pll_1 (\n\t\t.inclk0(\tsys_clk2),\t\t// Reference\n\t\t.c0(\t\tsys_pll_c_clk),\t\t// Flash,SDRAM\t:75MHz\n\t\t.c1(\t\tsys_pll_d_clk),\t\t// VGA\t\t:25MHz\n\t\t.locked(\tsys_pll_1_locked)\n\t);\n\tassign sys_clmode\t= 2'b01;\n\tassign sys_or1200_clk\t= sys_pll_a_clk;\n\tassign sys_wb_clk\t= sys_pll_b_clk;\n\tassign sys_mem_clk\t= sys_pll_c_clk;\n\tassign sys_sdram_clk\t= sys_pll_c_clk;\n\tassign sys_vga_clk\t= sys_pll_d_clk;\n\tassign sys_pll_locked\t= sys_pll_0_locked || sys_pll_1_locked;\n`endif\n\n// Reset\n\t//wire\t\tsys_reset;\n\t//assign sys_reset = (!sys_reset_n) || (!sys_pll_locked);\n\treg\t\tsys_reset;\n\talways @(negedge sys_or1200_clk) sys_reset = (!sys_reset_n) || (!sys_pll_locked);\n\n// OR1200 Clock and ResetRelease\n// WishBone Clock and ResetRelease\n\treg\t[1:0]\tsys_or1200_res_mt;\n\treg\t\tsys_or1200_res;\n\treg\t[1:0]\tsys_wb_res_mt;\n\treg\t\tsys_wb_res;\n\t//always @(posedge sys_or1200_clk) sys_or1200_res_mt <= {sys_or1200_res_mt[0],sys_reset};\n\t//always @(negedge sys_or1200_clk) sys_or1200_res    <= #1 sys_or1200_res_mt[1];\n\talways @(negedge sys_or1200_clk) sys_or1200_res <= sys_wb_res;\t\t\t\t\t\t// neg release\n\n\talways @(posedge sys_wb_clk) sys_wb_res_mt <= {sys_wb_res_mt[0],sys_reset};\n\talways @(negedge sys_wb_clk) sys_wb_res    <= sys_wb_res_mt[1];\t\t\t\t\t\t// neg release\n\n// External-Memory-Bus Clock and ResetRelease\n\treg\t[1:0]\tsys_mem_res_mt;\n\treg\t\tsys_mem_res;\n\talways @(posedge sys_mem_clk) sys_mem_res_mt <= {sys_mem_res_mt[0],sys_reset};\n\talways @(negedge sys_mem_clk) sys_mem_res    <= sys_mem_res_mt[1];\t\t\t\t\t// neg release\n\n// SDRAM Clock and ResetRelease\n\treg\t[1:0]\tsys_sdram_res_mt;\n\treg\t\tsys_sdram_res;\n\talways @(posedge sys_sdram_clk) sys_sdram_res_mt <= {sys_sdram_res_mt[0],sys_reset};\n\talways @(negedge sys_sdram_clk) sys_sdram_res    <= sys_sdram_res_mt[1];\t\t\t\t// neg release\n\n// VGA Clock and ResetRelease\n\treg\t[1:0]\tsys_vga_res_mt;\n\treg\t\tsys_vga_res;\n\talways @(posedge sys_vga_clk) sys_vga_res_mt <= {sys_vga_res_mt[0],sys_reset};\n\talways @(negedge sys_vga_clk) sys_vga_res    <= sys_vga_res_mt[1];\t\t\t\t\t// neg release\n\n// sdram re-sync\n\n\t//50MHz(retiming 100MHz))\n\t//reg\t[1:0]\tdummy_a;\n\t//reg\t[1:0]\tdummy_b;\n\t//wire\t\tlocal_sdram1_clk;\n\t//wire\t\tlocal_sdram0_clk;\n\t//reg\t\tsync1_sdram1_clk;\n\t//reg\t\tsync1_sdram0_clk;\n\t//reg\t\tsync2_sdram1_clk;\n\t//reg\t\tsync2_sdram0_clk;\n\t//reg\t[15:0]\tsnap1_sdram1_d;\n\t//reg\t[15:0]\tsnap1_sdram0_d;\n\t//reg\t[15:0]\tsnap2_sdram1_d;\n\t//reg\t[15:0]\tsnap2_sdram0_d;\n\t//assign sdram1_clk = sync2_sdram1_clk;\n\t//assign sdram0_clk = sync2_sdram0_clk;\n\t//always @(negedge sys_pll_b_clk) dummy_a <= {dummy_a[0],misc_gpio[0]};\n\t//always @(negedge sys_pll_b_clk) dummy_b <= {dummy_b[0],misc_gpio[1]};\n\t//always @(negedge sys_pll_b_clk) sync1_sdram1_clk <= local_sdram1_clk && dummy_a[1];\t// negedge its dummy to insert other ff\n\t//always @(negedge sys_pll_b_clk) sync1_sdram0_clk <= local_sdram0_clk && dummy_b[1];\t// negedge its dummy to insert other ff\n\t//always @(posedge sys_pll_b_clk) sync2_sdram1_clk <= sync1_sdram1_clk;\t\t\t// posedge\n\t//always @(posedge sys_pll_b_clk) sync2_sdram0_clk <= sync1_sdram0_clk;\t\t\t// posedge\n\t//always @(posedge sys_pll_b_clk) snap1_sdram1_d  <= sdram1_d;\t\t\t\t// posedge\n\t//always @(posedge sys_pll_b_clk) snap1_sdram0_d  <= sdram0_d;\t\t\t\t// posedge\n\t//always @(negedge sys_pll_b_clk) snap2_sdram1_d  <= snap1_sdram1_d;\t\t\t// negedge\n\t//always @(negedge sys_pll_b_clk) snap2_sdram0_d  <= snap1_sdram0_d;\t\t\t// negedge\n\n// simple snap\n\twire\t\tlocal_sdram1_clk;\n\twire\t\tlocal_sdram0_clk;\n\treg\t[15:0]\tsnap2_sdram1_d;\n\treg\t[15:0]\tsnap2_sdram0_d;\n\tassign sdram1_clk = !local_sdram1_clk;\t\t\t\t\t\t\t// global signal,may be fast\n\tassign sdram0_clk = !local_sdram0_clk;\t\t\t\t\t\t\t// global signal,may be fast\n\talways @(posedge sdram1_clk) snap2_sdram1_d  <= sdram1_d;\t\t\t\t// to snap,same sdram_clk(sdram1_clk->sys_sdram_clk)\n\talways @(posedge sdram0_clk) snap2_sdram0_d  <= sdram0_d;\t\t\t\t// to snap,same sdram_clk(sdram0_clk->sys_sdram_clk)\n\t\n\t// 25MHz(retiming 50MHz)\n\t//reg\t[1:0]\tdummy;\n\t//wire\t\tlocal_vga_clk;\n\t//reg\t\tsync1_vga_clkp;\n\t//reg\t\tsync1_vga_clkn;\n\t//reg\t\tsync2_vga_clkp;\n\t//reg\t\tsync2_vga_clkn;\n\t//always @(negedge sys_pll_a_clk) dummy <= {dummy[0],misc_gpio[2]};\n\t//always @(negedge sys_pll_a_clk) sync1_vga_clkp <= local_vga_clk && dummy[1];\t\t// negedge its dummy to insert other ff\n\t//always @(negedge sys_pll_a_clk) sync1_vga_clkn <= (!local_vga_clk) && dummy[1];\t\t// negedge its dummy to insert other ff\n\t//always @(posedge sys_pll_a_clk) sync2_vga_clkp <= sync1_vga_clkp;\t\t\t// posedge\n\t//always @(posedge sys_pll_a_clk) sync2_vga_clkn <= sync1_vga_clkn;\t\t\t// posedge\n\t//assign vga_clkp = sync2_vga_clkp;\n\t//assign vga_clkn = sync2_vga_clkn;\n\n// simple snap\n\twire\t\tlocal_vga_clk;\n\tassign vga_clkp = !local_vga_clk;\n\tassign vga_clkn = 1'b0;\n\t//assign vga_clkn = local_vga_clk;\n\n// bus mode\n\t//assign sys_clmode = 2'b00;\n\t//assign sys_clmode = 2'b01;\n\t// clmode=2'b00=>DIV=1,so impliment is SAME-CLK! WBCLK=CPUCLK.\n\t// same-posedge-phase is ok....\n\t// clmode=2'b01=>DIV=2,WBCLK=(1/2)CPUCLK\n\t// clmode=2'b10=>NA\n\t// clmode=2'b11=>DIV=4,WBCLK=(1/4)CPUCLK\n\n\t//wire\t[1:0]\tlocal_sdram0_cs_n;\n\t//wire\t[1:0]\tlocal_sdram1_cs_n;\n\t\n\ttessera_core i_tessera_core (\n\t\t// system\n\t\t.sys_or1200_res(\tsys_or1200_res||sys_reset),\n\t\t.sys_or1200_clk(\tsys_or1200_clk),\n\t\t.sys_wb_res(\t\tsys_wb_res||sys_reset),\n\t\t.sys_wb_clk(\t\tsys_wb_clk),\n\t\t.sys_mem_res(\t\tsys_mem_res||sys_reset),\n\t\t.sys_mem_clk(\t\tsys_mem_clk),\n\t\t.sys_sdram_res(\t\tsys_sdram_res||sys_reset),\n\t\t.sys_sdram_clk(\t\tsys_sdram_clk),\n\t\t.sys_vga_res(\t\tsys_vga_res||sys_reset),\n\t\t.sys_vga_clk(\t\tsys_vga_clk),\n\t\t//\n\t\t.sys_clmode(\tsys_clmode),\n\t\t// jtag(not-used)\n\t\t.jtag_tms(\t1'b0/*jtag_tms*/),\n\t\t.jtag_tck(\t1'b0/*jtag_tck*/),\n\t\t.jtag_trst(\t1'b0/*jtag_trst*/),\n\t\t.jtag_tdi(\t1'b0/*jtag_tdi*/),\n\t\t.jtag_tdo_o(\t/* not used *//*jtag_tdo_o*/),\n\t\t.jtag_tdo_oe(\t/* not used *//*jtag_tdo_oe*/),\n\t\t// uart\n\t\t.uart_stx(\tuart_txd),\n\t\t.uart_srx(\tuart_rxd),\n\t\t.uart_rts(\tuart_rts_n),\n\t\t.uart_cts(\tuart_cts_n),\n\t\t.uart_dtr(\tuart_dtr_n),\n\t\t.uart_dsr(\tuart_dsr_n),\n\t\t.uart_ri(\tuart_ri_n),\n\t\t.uart_dcd(\tuart_dcd_n),\n\t\t// mem-bus\n\t\t.mem_cs2_n(\tmem_cs2_n),\n\t\t.mem_cs2_g_n(\tmem_cs2_g_n),\n\t\t.mem_cs2_dir(\tmem_cs2_dir),\n\t\t.mem_cs2_rstdrv(mem_cs2_rstdrv),\n\t\t.mem_cs2_int(\tmem_cs2_int),\n\t\t.mem_cs2_iochrdy(mem_cs2_iochrdy),\n\t\t.mem_cs1_n(\tmem_cs1_n),\n\t\t.mem_cs1_rst_n(\tmem_cs1_rst_n),\n\t\t.mem_cs1_rdy(\tmem_cs1_rdy),\n\t\t.mem_cs0_n(\tmem_cs0_n),\n\t\t.mem_we_n(\tmem_we_n),\n\t\t.mem_oe_n(\tmem_oe_n),\n\t\t.mem_a(\t\tmem_a),\n\t\t.mem_d_o(\tmem_d_o),\n\t\t.mem_d_oe(\tmem_d_oe),\n\t\t.mem_d_i(\tmem_d),\n\t\t// sdram0\n\t\t//.sdram0_clk(\tsdram0_clk),\n\t\t.sdram0_clk(\tlocal_sdram0_clk),\t// phase-shift\n\t\t.sdram0_cke(\tsdram0_cke),\n\t\t.sdram0_cs_n(\tsdram0_cs_n),\n\t\t.sdram0_ras_n(\tsdram0_ras_n),\n\t\t.sdram0_cas_n(\tsdram0_cas_n),\n\t\t.sdram0_we_n(\tsdram0_we_n),\n\t\t.sdram0_dqm(\tsdram0_dqm),\n\t\t.sdram0_ba(\tsdram0_ba),\n\t\t.sdram0_a(\tsdram0_a),\n\t\t//.sdram0_d_i(\tsdram0_d),\n\t\t.sdram0_d_i(\tsnap2_sdram0_d),\t// pre-register\n\t\t.sdram0_d_oe(\tsdram0_d_oe),\n\t\t.sdram0_d_o(\tsdram0_d_o),\n\t\t// sdram1\n\t\t//.sdram1_clk(\tsdram1_clk),\n\t\t.sdram1_clk(\tlocal_sdram1_clk),\t// phase-shift\n\t\t.sdram1_cke(\tsdram1_cke),\n\t\t.sdram1_cs_n(\tsdram1_cs_n),\n\t\t.sdram1_ras_n(\tsdram1_ras_n),\n\t\t.sdram1_cas_n(\tsdram1_cas_n),\n\t\t.sdram1_we_n(\tsdram1_we_n),\n\t\t.sdram1_dqm(\tsdram1_dqm),\n\t\t.sdram1_ba(\tsdram1_ba),\n\t\t.sdram1_a(\tsdram1_a),\n\t\t//.sdram1_d_i(\tsdram1_d),\n\t\t.sdram1_d_i(\tsnap2_sdram1_d),\t// pre-register\n\t\t.sdram1_d_oe(\tsdram1_d_oe),\n\t\t.sdram1_d_o(\tsdram1_d_o),\n\t\t// vga\n\t\t.vga_clk(\tlocal_vga_clk),\n\t\t.vga_hsync(\tvga_hsync),\n\t\t.vga_vsync(\tvga_vsync),\n\t\t.vga_blank(\tvga_blank),\n\t\t.vga_d(\t\tvga_d),\n\t\t// tet\n\t\t.option(\tmisc_gpio[0])\n\t);\n\n// not-fix(output-pin-clamp)\n\t//\n\tassign sys_init_n\t= 1'b1; // to re-config\n\t//\n\tassign misc_tp\t\t= 1'b0;\t// LED on:0 off:1\n\t//\n\t//assign sdram0_cs_n[0]\t= local_sdram0_cs_n[0];\n\t//assign sdram0_cs_n[1]\t= 1'b1;\n\t//\n\t//assign sdram1_cs_n[0]\t= local_sdram1_cs_n[0];\n\t//assign sdram1_cs_n[1]\t= 1'b1;\n\nendmodule",
+    "token_count": 1900,
+    "description": "It orchestrates clock generation and reset synchronization while routing bidirectional memory, SDRAM, VGA, UART, and other I/O signals to the tessera_core, integrating core system functions in a multisignal SoC design."
+}

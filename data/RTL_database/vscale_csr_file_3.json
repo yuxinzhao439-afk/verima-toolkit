@@ -1,0 +1,169 @@
+{
+    "module_name": "vscale_csr_file",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "reset",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "addr",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "cmd",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "wdata",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "prv",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "illegal_access",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "rdata",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "retire",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "exception",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "exception_code",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "eret",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "exception_load_addr",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "exception_PC",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "handler_PC",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "epc",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "htif_reset",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "htif_pcr_req_valid",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "htif_pcr_req_ready",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "htif_pcr_req_rw",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "htif_pcr_req_addr",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "htif_pcr_req_data",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "htif_pcr_resp_valid",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "htif_pcr_resp_ready",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "htif_pcr_resp_data",
+            "direction": "output",
+            "bit_width": null
+        }
+    ],
+    "comments": [
+        "case (cmd)",
+        "always @ begin",
+        "case (prv)",
+        "case (htif_state)",
+        "always @ begin",
+        "'I' and 'U' bits set",
+        "no delegation to U means all exceptions go to M",
+        "always @ (posedge clk)",
+        "this implementation has SD, VM, MPRV, XS, and FS set to 0",
+        "else: !if(reset)",
+        "always @ (posedge clk)",
+        "always @ (posedge clk)",
+        "else: !if(reset)",
+        "always @ (posedge clk)",
+        "case (htif_pcr_req_addr)",
+        "always @ begin",
+        "non-standard",
+        "case (addr)",
+        "always @ (*)",
+        "mcpuid is read-only",
+        "mimpid is read-only",
+        "mhartid is read-only",
+        "mstatus handled separately",
+        "mtdeleg constant",
+        "mie handled separately",
+        "mepc handled separately",
+        "mcause handled separately",
+        "mbadaddr handled separately",
+        "mip handled separately",
+        "case (addr)",
+        "if (wen_internal)",
+        "else: !if(reset)",
+        "always @ (posedge clk)"
+    ],
+    "verilog_code": "module vscale_csr_file(\n                       input                        clk,\n                       input                        reset,\n                       input [`CSR_ADDR_WIDTH-1:0]  addr,\n                       input [`CSR_CMD_WIDTH-1:0]   cmd,\n                       input [`XPR_LEN-1:0]         wdata,\n                       output wire [`PRV_WIDTH-1:0] prv,\n                       output                       illegal_access,\n                       output reg [`XPR_LEN-1:0]    rdata,\n                       input                        retire,\n                       input                        exception,\n                       input [`ECODE_WIDTH-1:0]     exception_code,\n                       input                        eret,\n                       input [`XPR_LEN-1:0]         exception_load_addr,\n                       input [`XPR_LEN-1:0]         exception_PC,\n                       output [`XPR_LEN-1:0]        handler_PC,\n                       output [`XPR_LEN-1:0]        epc,\n                       input                        htif_reset,\n                       input                        htif_pcr_req_valid,\n                       output                       htif_pcr_req_ready,\n                       input                        htif_pcr_req_rw,\n                       input [`CSR_ADDR_WIDTH-1:0]  htif_pcr_req_addr,\n                       input [`HTIF_PCR_WIDTH-1:0]  htif_pcr_req_data,\n                       output                       htif_pcr_resp_valid,\n                       input                        htif_pcr_resp_ready,\n                       output [`HTIF_PCR_WIDTH-1:0] htif_pcr_resp_data\n                       );\n\n   localparam HTIF_STATE_IDLE = 0;\n   localparam HTIF_STATE_WAIT = 1;\n\n   reg [`HTIF_PCR_WIDTH-1:0]                        htif_rdata;\n   reg [`HTIF_PCR_WIDTH-1:0]                        htif_resp_data;\n   reg                                              htif_state;\n   reg                                              htif_fire;\n   reg                                              next_htif_state;\n\n   reg [`CSR_COUNTER_WIDTH-1:0]                     cycle_full;\n   reg [`CSR_COUNTER_WIDTH-1:0]                     time_full;\n   reg [`CSR_COUNTER_WIDTH-1:0]                     instret_full;\n   reg [5:0]                                        priv_stack;\n   reg [`XPR_LEN-1:0]                               mtvec;\n   reg                                              mtie;\n   reg                                              msie;\n   reg                                              mtip;\n   reg                                              msip;\n   reg [`XPR_LEN-1:0]                               mtimecmp;\n   reg [`CSR_COUNTER_WIDTH-1:0]                     mtime_full;\n   reg [`XPR_LEN-1:0]                               mscratch;\n   reg [`XPR_LEN-1:0]                               mepc;\n   reg [`ECODE_WIDTH-1:0]                           mecode;\n   reg                                              mint;\n   reg [`XPR_LEN-1:0]                               mbadaddr;\n\n   wire                                             ie;\n\n   wire [`XPR_LEN-1:0]                              mcpuid;\n   wire [`XPR_LEN-1:0]                              mimpid;\n   wire [`XPR_LEN-1:0]                              mhartid;\n   wire [`XPR_LEN-1:0]                              mstatus;\n   wire [`XPR_LEN-1:0]                              mtdeleg;\n   wire [`XPR_LEN-1:0]                              mie;\n   wire [`XPR_LEN-1:0]                              mip;\n   wire [`XPR_LEN-1:0]                              mcause;\n\n   reg [`XPR_LEN-1:0]                               to_host;\n   reg [`XPR_LEN-1:0]                               from_host;\n\n   wire                                             mtimer_expired;\n\n   wire                                             host_wen;\n   wire                                             system_en;\n   wire                                             system_wen;\n   wire                                             wen_internal;\n   wire                                             illegal_region;\n   reg                                              defined;\n   reg [`XPR_LEN-1:0]                               wdata_internal;\n   wire                                             uinterrupt;\n   wire                                             minterrupt;\n   reg                                              interrupt_taken;\n   reg [`ECODE_WIDTH-1:0]                           interrupt_code;\n\n   wire                                             code_imem;\n\n\n   wire [`XPR_LEN-1:0]                              padded_prv = prv;\n   assign handler_PC = mtvec + (padded_prv << 5);\n\n   assign prv = priv_stack[2:1];\n   assign ie = priv_stack[0];\n\n   assign host_wen = (htif_state == HTIF_STATE_IDLE) && htif_pcr_req_valid && htif_pcr_req_rw;\n   assign system_en = cmd[2];\n   assign system_wen = cmd[1] || cmd[0];\n   assign wen_internal = host_wen || system_wen;\n\n   assign illegal_region = (system_wen && (addr[11:10] == 2'b11))\n     || (system_en && addr[9:8] > prv);\n\n   assign illegal_access = illegal_region || (system_en && !defined);\n\n   always @(*) begin\n      wdata_internal = 32'h12345678;\n      if (host_wen) begin\n         wdata_internal = htif_pcr_req_data;\n      end else if (system_wen) begin\n         case (cmd)\n           `CSR_SET : wdata_internal = rdata | wdata;\n           `CSR_CLEAR : wdata_internal = rdata & ~wdata;\n           default : wdata_internal = wdata;\n         endcase // case (cmd)\n      end\n   end // always @ begin\n\n   assign uinterrupt = 1'b0;\n   assign minterrupt = (mtie && mtimer_expired);\n\n   always @(*) begin\n      interrupt_code = `ICODE_TIMER;\n      case (prv)\n        `PRV_U : interrupt_taken = (ie && uinterrupt) || minterrupt;\n        `PRV_M : interrupt_taken = (ie && minterrupt);\n        default : interrupt_taken = 1'b1;\n      endcase // case (prv)\n   end\n\n   always @(posedge clk) begin\n      if (htif_reset)\n        htif_state <= HTIF_STATE_IDLE;\n      else\n        htif_state <= next_htif_state;\n      if (htif_fire)\n        htif_resp_data <= htif_rdata;\n   end\n\n   always @(*) begin\n      htif_fire = 1'b0;\n      next_htif_state = htif_state;\n      case (htif_state)\n        HTIF_STATE_IDLE : begin\n           if (htif_pcr_req_valid) begin\n              htif_fire = 1'b1;\n              next_htif_state = HTIF_STATE_WAIT;\n           end\n        end\n        HTIF_STATE_WAIT : begin\n           if (htif_pcr_resp_ready) begin\n              next_htif_state = HTIF_STATE_IDLE;\n           end\n        end\n      endcase // case (htif_state)\n   end // always @ begin\n\n   assign htif_pcr_req_ready = (htif_state == HTIF_STATE_IDLE);\n   assign htif_pcr_resp_valid = (htif_state == HTIF_STATE_WAIT);\n   assign htif_pcr_resp_data = htif_resp_data;\n\n   assign mcpuid = (1 << 20) | (1 << 8); // 'I' and 'U' bits set\n   assign mimpid = 32'h8000;\n   assign mhartid = 0;\n\n   always @(posedge clk) begin\n      if (reset) begin\n         priv_stack <= 6'b000110;\n      end else if (wen_internal && addr == `CSR_ADDR_MSTATUS) begin\n         priv_stack <= wdata_internal[5:0];\n      end else if (exception) begin\n         // no delegation to U means all exceptions go to M\n         priv_stack <= {priv_stack[2:0],2'b11,1'b0};\n      end else if (eret) begin\n         priv_stack <= {2'b00,1'b1,priv_stack[5:3]};\n      end\n   end // always @ (posedge clk)\n\n   assign epc = mepc;\n\n   // this implementation has SD, VM, MPRV, XS, and FS set to 0\n   assign mstatus = {26'b0, priv_stack};\n\n   assign mtdeleg = 0;\n\n   assign mtimer_expired = (mtimecmp == mtime_full[0+:`XPR_LEN]);\n\n   always @(posedge clk) begin\n      if (reset) begin\n         mtip <= 0;\n         msip <= 0;\n      end else begin\n         if (mtimer_expired)\n           mtip <= 1;\n         if (wen_internal && addr == `CSR_ADDR_MTIMECMP)\n           mtip <= 0;\n         if (wen_internal && addr == `CSR_ADDR_MIP) begin\n            mtip <= wdata_internal[7];\n            msip <= wdata_internal[3];\n         end\n      end // else: !if(reset)\n   end // always @ (posedge clk)\n   assign mip = {mtip,3'b0,msip,3'b0};\n\n\n   always @(posedge clk) begin\n      if (reset) begin\n         mtie <= 0;\n         msie <= 0;\n      end else if (wen_internal && addr == `CSR_ADDR_MIE) begin\n         mtie <= wdata_internal[7];\n         msie <= wdata_internal[3];\n      end\n   end // always @ (posedge clk)\n   assign mie = {mtie,3'b0,msie,3'b0};\n\n   always @(posedge clk) begin\n      if (exception || interrupt_taken)\n        mepc <= exception_PC & {{30{1'b1}},2'b0};\n      if (wen_internal && addr == `CSR_ADDR_MEPC)\n        mepc <= wdata_internal & {{30{1'b1}},2'b0};\n   end\n\n   always @(posedge clk) begin\n      if (reset) begin\n         mecode <= 0;\n         mint <= 0;\n      end else if (wen_internal && addr == `CSR_ADDR_MCAUSE) begin\n         mecode <= wdata_internal[3:0];\n         mint <= wdata_internal[31];\n      end else begin\n         if (interrupt_taken) begin\n            mecode <= interrupt_code;\n            mint <= 1'b1;\n         end else if (exception) begin\n            mecode <= exception_code;\n            mint <= 1'b0;\n         end\n      end // else: !if(reset)\n   end // always @ (posedge clk)\n   assign mcause = {mint,27'b0,mecode};\n\n   assign code_imem = (exception_code == `ECODE_INST_ADDR_MISALIGNED)\n     || (exception_code == `ECODE_INST_ADDR_MISALIGNED);\n\n   always @(posedge clk) begin\n      if (exception)\n        mbadaddr <= (code_imem) ? exception_PC : exception_load_addr;\n      if (wen_internal && addr == `CSR_ADDR_MBADADDR)\n        mbadaddr <= wdata_internal;\n   end\n\n   always @(*) begin\n      case (htif_pcr_req_addr)\n        `CSR_ADDR_TO_HOST : htif_rdata = to_host;\n        `CSR_ADDR_FROM_HOST : htif_rdata = from_host;\n        default : htif_rdata = 0;\n      endcase // case (htif_pcr_req_addr)\n   end // always @ begin\n\n   always @(*) begin\n      case (addr)\n        `CSR_ADDR_CYCLE     : begin rdata = cycle_full[0+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_TIME      : begin rdata = time_full[0+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_INSTRET   : begin rdata = instret_full[0+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_CYCLEH    : begin rdata = cycle_full[`XPR_LEN+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_TIMEH     : begin rdata = time_full[`XPR_LEN+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_INSTRETH  : begin rdata = instret_full[`XPR_LEN+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_MCPUID    : begin rdata = mcpuid; defined = 1'b1; end\n        `CSR_ADDR_MIMPID    : begin rdata = mimpid; defined = 1'b1; end\n        `CSR_ADDR_MHARTID   : begin rdata = mhartid; defined = 1'b1; end\n        `CSR_ADDR_MSTATUS   : begin rdata = mstatus; defined = 1'b1; end\n        `CSR_ADDR_MTVEC     : begin rdata = mtvec; defined = 1'b1; end\n        `CSR_ADDR_MTDELEG   : begin rdata = mtdeleg; defined = 1'b1; end\n        `CSR_ADDR_MIE       : begin rdata = mie; defined = 1'b1; end\n        `CSR_ADDR_MTIMECMP  : begin rdata = mtimecmp; defined = 1'b1; end\n        `CSR_ADDR_MTIME     : begin rdata = mtime_full[0+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_MTIMEH    : begin rdata = mtime_full[`XPR_LEN+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_MSCRATCH  : begin rdata = mscratch; defined = 1'b1; end\n        `CSR_ADDR_MEPC      : begin rdata = mepc; defined = 1'b1; end\n        `CSR_ADDR_MCAUSE    : begin rdata = mcause; defined = 1'b1; end\n        `CSR_ADDR_MBADADDR  : begin rdata = mbadaddr; defined = 1'b1; end\n        `CSR_ADDR_MIP       : begin rdata = mip; defined = 1'b1; end\n        `CSR_ADDR_CYCLEW    : begin rdata = cycle_full[0+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_TIMEW     : begin rdata = time_full[0+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_INSTRETW  : begin rdata = instret_full[0+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_CYCLEHW   : begin rdata = cycle_full[`XPR_LEN+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_TIMEHW    : begin rdata = time_full[`XPR_LEN+:`XPR_LEN]; defined = 1'b1; end\n        `CSR_ADDR_INSTRETHW : begin rdata = instret_full[`XPR_LEN+:`XPR_LEN]; defined = 1'b1; end\n        // non-standard\n        `CSR_ADDR_TO_HOST : begin rdata = to_host; defined = 1'b1; end\n        `CSR_ADDR_FROM_HOST : begin rdata = from_host; defined = 1'b1; end\n        default : begin rdata = 0; defined = 1'b0; end\n      endcase // case (addr)\n   end // always @ (*)\n\n\n   always @(posedge clk) begin\n      if (reset) begin\n         cycle_full <= 0;\n         time_full <= 0;\n         instret_full <= 0;\n         mtime_full <= 0;\n         to_host <= 0;\n         from_host <= 0;\n         mtvec <= 'h100;\n      end else begin\n         cycle_full <= cycle_full + 1;\n         time_full <= time_full + 1;\n         if (retire)\n           instret_full <= instret_full + 1;\n         mtime_full <= mtime_full + 1;\n         if (wen_internal) begin\n            case (addr)\n              `CSR_ADDR_CYCLE     : cycle_full[0+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_TIME      : time_full[0+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_INSTRET   : instret_full[0+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_CYCLEH    : cycle_full[`XPR_LEN+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_TIMEH     : time_full[`XPR_LEN+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_INSTRETH  : instret_full[`XPR_LEN+:`XPR_LEN] <= wdata_internal;\n              // mcpuid is read-only\n              // mimpid is read-only\n              // mhartid is read-only\n              // mstatus handled separately\n              `CSR_ADDR_MTVEC     : mtvec <= wdata_internal & {{30{1'b1}},2'b0};\n              // mtdeleg constant\n              // mie handled separately\n              `CSR_ADDR_MTIMECMP  : mtimecmp <= wdata_internal;\n              `CSR_ADDR_MTIME     : mtime_full[0+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_MTIMEH    : mtime_full[`XPR_LEN+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_MSCRATCH  : mscratch <= wdata_internal;\n              // mepc handled separately\n              // mcause handled separately\n              // mbadaddr handled separately\n              // mip handled separately\n              `CSR_ADDR_CYCLEW    : cycle_full[0+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_TIMEW     : time_full[0+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_INSTRETW  : instret_full[0+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_CYCLEHW   : cycle_full[`XPR_LEN+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_TIMEHW    : time_full[`XPR_LEN+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_INSTRETHW : instret_full[`XPR_LEN+:`XPR_LEN] <= wdata_internal;\n              `CSR_ADDR_TO_HOST   : to_host <= wdata_internal;\n              `CSR_ADDR_FROM_HOST : from_host <= wdata_internal;\n              default : ;\n            endcase // case (addr)\n         end // if (wen_internal)\n         if (htif_fire && htif_pcr_req_addr == `CSR_ADDR_TO_HOST && !system_wen) begin\n            to_host <= 0;\n         end\n      end // else: !if(reset)\n   end // always @ (posedge clk)\n\n\n\nendmodule",
+    "token_count": 1260,
+    "description": "This module implements a control and status register file that manages counters, privilege levels, exception handling, interrupts, and host interface operations for a processor, updating registers based on system and host writes and events like exceptions, retirements, or resets.",
+    "classification": "Processor and Core Subsystems"
+}

@@ -1,0 +1,33 @@
+{
+    "module_name": "carry_sel_adder",
+    "ports": [
+        {
+            "name": "a",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "b",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "cin",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sum",
+            "direction": "output",
+            "bit_width": 4
+        },
+        {
+            "name": "cout",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module carry_sel_adder(input [3:0]a, input [3:0]b, input cin, output [3:0] sum, output cout );\n\nwire [3:0] wa;\nwire [3:0] wb;\nwire [3:0]c0;\nwire [3:0]c1;\nwire [3:0]sum0;\nwire [3:0]sum1;\n\nfa FA0(.a(a[0]),.b(b[0]),.cin(cin),.sum(sum0[0]),.cout(c0[0]));\nfa FA1(.a(a[1]),.b(b[1]),.cin(c0[0]),.sum(sum0[1]),.cout(c0[1]));\nfa FA2(.a(a[2]),.b(b[2]),.cin(c0[1]),.sum(sum0[2]),.cout(c0[2]));\nfa FA3(.a(a[3]),.b(b[3]),.cin(c0[2]),.sum(sum0[3]),.cout(c0[3]));\n\n\nfa FA4(.a(a[0]),.b(b[0]),.cin(cin),.sum(sum1[0]),.cout(c1[0]));\nfa FA5(.a(a[1]),.b(b[1]),.cin(c1[0]),.sum(sum1[1]),.cout(c1[1]));\nfa FA6(.a(a[2]),.b(b[2]),.cin(c1[1]),.sum(sum1[2]),.cout(c1[2]));\nfa FA7(.a(a[3]),.b(b[3]),.cin(c1[2]),.sum(sum1[3]),.cout(c1[3]));\n\nmux2_1 mux0(sum0[0],sum1[0],cin,sum[0]);\nmux2_1 mux1(sum0[1],sum1[1],cin,sum[1]);\nmux2_1 mux2(sum0[2],sum1[2],cin,sum[2]);\nmux2_1 mux3(sum0[3],sum1[3],cin,sum[3]);\n\n\nmux2_1 mux4(c0[3],c1[3],cin,cout);\n\nendmodule",
+    "token_count": 163
+}

@@ -1,0 +1,15 @@
+{
+  "module_name": "byte_lane_rotator",
+  "ports": [
+    {"name": "data_i", "direction": "input", "bit_width": 32},
+    {"name": "rotate_i", "direction": "input", "bit_width": 2},
+    {"name": "data_o", "direction": "output", "bit_width": 32}
+  ],
+  "comments": [
+    "Combinational byte-lane rotation for 32-bit datapaths.",
+    "The rotate_i control selects a left rotation by 0, 1, 2, or 3 bytes."
+  ],
+  "verilog_code": "module byte_lane_rotator(\n    input  wire [31:0] data_i,\n    input  wire [1:0]  rotate_i,\n    output reg  [31:0] data_o\n);\n\nalways @* begin\n    case (rotate_i)\n        2'd0: data_o = data_i;\n        2'd1: data_o = {data_i[23:0], data_i[31:24]};\n        2'd2: data_o = {data_i[15:0], data_i[31:16]};\n        2'd3: data_o = {data_i[7:0],  data_i[31:8]};\n        default: data_o = data_i;\n    endcase\nend\n\nendmodule\n",
+  "token_count": 156,
+  "description": "The module implements a combinational 32-bit byte-lane rotator. A two-bit control selects whether the output is unchanged or left-rotated by one, two, or three byte positions."
+}

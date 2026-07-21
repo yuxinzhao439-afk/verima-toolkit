@@ -1,0 +1,158 @@
+import os
+import re
+
+from openai import OpenAI
+from scipy.special import comb
+
+from rtl_harness.multimodal.context import active_attachments
+from rtl_harness.multimodal.message_builder import build_user_content
+from token_tracker import log_token_usage
+
+
+EMPTY_RESPONSE_RETRIES = 2
+
+
+def _required_env(name):
+    value = os.environ.get(name)
+    if value:
+        return value
+    raise RuntimeError(
+        f"Missing required environment variable {name}. "
+        "Copy .env.example, set the key locally, and do not commit secrets."
+    )
+
+
+def _is_empty_response(text):
+    return text is None or not str(text).strip()
+
+
+def _append_empty_recovery(prompt, attempt):
+    return (
+        prompt
+        + "\n\n[Recovery instruction]\n"
+        + f"Your previous response attempt {attempt} was empty or unusable. "
+        + "Return the required answer now. If code is requested, return one complete fenced Verilog code block. "
+        + "If JSON is requested, return one complete fenced JSON code block. Do not return an empty message.\n"
+    )
+
+
+def _choice_content(response):
+    if not getattr(response, "choices", None):
+        return ""
+    message = response.choices[0].message
+    return getattr(message, "content", "") or ""
+
+
+def _is_gemini_model(model):
+    normalized = str(model).lower()
+    return normalized.startswith("gemini-") or normalized.startswith("google/gemini-")
+
+
+def _user_content(prompt, model):
+    if _is_gemini_model(model) and active_attachments():
+        return build_user_content(prompt)
+    return prompt
+
+
+def _openrouter_model_name(model):
+    if str(model).lower().startswith("gemini-"):
+        return f"google/{model}"
+    return model
+
+
+def _openrouter_client():
+    return OpenAI(
+        api_key=_required_env("OPENROUTER_API_KEY"),
+        base_url="https://openrouter.ai/api/v1",
+    )
+
+
+def _client_for_model(model):
+    if model in {"gpt-3.5-turbo", "gpt-4o-mini", "gpt-4o", "gpt-5", "gpt-4-turbo"}:
+        return OpenAI(api_key=_required_env("OPENAI_API_KEY")), False
+    if model == "llama3.1:8b":
+        return OpenAI(base_url="http://localhost:11434/v1", api_key="ollama"), False
+    if (
+        _is_gemini_model(model)
+        or model in {"deepseek-r1", "deepseek-v4-flash", "claude-sonnet-4", "claude-sonnet-4.6"}
+    ):
+        return _openrouter_client(), True
+    return _openrouter_client(), True
+
+
+def askLLM(prompt, mymodel):
+    client, is_openrouter = _client_for_model(mymodel)
+    current_prompt = prompt
+    for attempt in range(EMPTY_RESPONSE_RETRIES + 1):
+        request_kwargs = {
+            "model": _openrouter_model_name(mymodel),
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a Verilog RTL designer that only writes code using correct Verilog syntax based on the task definition.",
+                },
+                {"role": "user", "content": _user_content(current_prompt, mymodel)},
+            ],
+        }
+        if is_openrouter:
+            request_kwargs["extra_body"] = {
+                "provider": {
+                    "ignore": ["deepinfra/fp4", "morph"],
+                }
+            }
+        response = client.chat.completions.create(**request_kwargs)
+        log_token_usage(model=mymodel, usage=getattr(response, "usage", None))
+        content = _choice_content(response)
+        if not _is_empty_response(content):
+            return content
+        print(f"[LLM empty response] askLLM attempt {attempt + 1}/{EMPTY_RESPONSE_RETRIES + 1}")
+        current_prompt = _append_empty_recovery(prompt, attempt + 1)
+    return ""
+
+
+def askLLM_with_history(prompt, history, mymodel):
+    client, is_openrouter = _client_for_model(mymodel)
+    current_prompt = prompt
+    for attempt in range(EMPTY_RESPONSE_RETRIES + 1):
+        request_kwargs = {
+            "model": _openrouter_model_name(mymodel),
+            "messages": history
+            + [{"role": "user", "content": _user_content(current_prompt, mymodel)}],
+        }
+        if is_openrouter:
+            request_kwargs["extra_body"] = {
+                "provider": {
+                    "ignore": ["deepinfra/fp4", "morph"],
+                }
+            }
+        response = client.chat.completions.create(**request_kwargs)
+        log_token_usage(model=mymodel, usage=getattr(response, "usage", None), phase="history")
+        content = _choice_content(response)
+        if not _is_empty_response(content):
+            return content
+        print(f"[LLM empty response] askLLM_with_history attempt {attempt + 1}/{EMPTY_RESPONSE_RETRIES + 1}")
+        current_prompt = _append_empty_recovery(prompt, attempt + 1)
+    return ""
+
+
+def extract_code(text):
+    pattern = r"```(?:\w+)?\s*([\s\S]*?)```"
+    matches = re.findall(pattern, text)
+    return [m.strip() for m in matches]
+
+
+def cal_atk(dic_list, n, k):
+    sum_list = []
+    for design in dic_list.keys():
+        c = dic_list[design]["syntax_success"]
+        sum_list.append(1 - comb(n - c, k) / comb(n, k))
+    sum_list.append(0)
+    syntax_passk = sum(sum_list) / len(sum_list)
+
+    sum_list = []
+    for design in dic_list.keys():
+        c = dic_list[design]["func_success"]
+        sum_list.append(1 - comb(n - c, k) / comb(n, k))
+    sum_list.append(0)
+    func_passk = sum(sum_list) / len(sum_list)
+    print(f"syntax pass@{k}: {syntax_passk},   func pass@{k}: {func_passk}")

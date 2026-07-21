@@ -1,0 +1,64 @@
+{
+    "module_name": "ADC_TEG",
+    "ports": [
+        {
+            "name": "IN_p",
+            "direction": "input",
+            "bit_width": 6
+        },
+        {
+            "name": "IN_n",
+            "direction": "input",
+            "bit_width": 6
+        },
+        {
+            "name": "CLK",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "CLK_2",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "CLK_4",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "CLK_8",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "RES",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "ENABLE",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "OUT_CLK",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "OUT1",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "OUT2",
+            "direction": "output",
+            "bit_width": null
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module ADC_TEG (IN_p, IN_n, CLK, CLK_2, CLK_4, CLK_8, RES, ENABLE, OUT_CLK, OUT1, OUT2);\n\n\tparameter BW = 6;\n\n\tinput CLK, CLK_2, CLK_4, CLK_8, RES, ENABLE;\n       input  [BW-1:0] IN_p, IN_n;\n\toutput OUT_CLK;\n\toutput signed [BW+3:0] OUT1, OUT2;\n\n\twire signed [BW-1:0] OUT01;\n\tCIC_FILTER_VCO_DIFFERENTIAL CIC_01(IN_p, IN_n, CLK, RES, ENABLE, OUT01);\n\n\twire signed [BW-1:0] ON1;\n\twire signed [BW-1:0] OUT01_Z;\n\tDFFR_6B_4 DFF01(OUT01, CLK, RES, ENABLE, OUT01_Z, ON1);\n\n\twire signed [BW+3:0] OUT;\n\tCIC_FILTER_4X2P_ADC_TEG CIC_02(OUT01_Z, CLK, CLK_2, CLK_4, RES, ENABLE, OUT);\n\n\twire CLK_8B;\n\tassign CLK_8B = ~CLK_8;\n\tassign OUT_CLK = CLK_8;\n\n\tDEMUX_1to2 DEMUX01(OUT, CLK_8, CLK_8B, RES, OUT1, OUT2);\n\t\nendmodule",
+    "token_count": 98,
+    "description": "The module processes a differential input signal through cascaded CIC filters and a D flip-flop, using multiple clock divisors to condition, sample, and demultiplex the signal into two synchronized digital outputs."
+}

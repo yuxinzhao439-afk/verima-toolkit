@@ -1,0 +1,69 @@
+{
+    "module_name": "wb32_bridge",
+    "ports": [
+        {
+            "name": "wb_clk_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "wb16_adr_i",
+            "direction": "input",
+            "bit_width": 23
+        },
+        {
+            "name": "wb16_dat_i",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "wb16_dat_o",
+            "direction": "output",
+            "bit_width": 16
+        },
+        {
+            "name": "wb16_cyc_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "wb16_ack_o",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "wbm_adr_o",
+            "direction": "output",
+            "bit_width": 22
+        },
+        {
+            "name": "wbm_sel_o",
+            "direction": "output",
+            "bit_width": 4
+        },
+        {
+            "name": "wbm_dat_i",
+            "direction": "input",
+            "bit_width": 32
+        },
+        {
+            "name": "wbm_dat_o",
+            "direction": "output",
+            "bit_width": 32
+        },
+        {
+            "name": "wbm_cyc_o",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "wbm_ack_i",
+            "direction": "input",
+            "bit_width": 1
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module wb32_bridge (\n  wb_clk_i,\n  wb_rst_i,\n\n  wb16_adr_i,\n  wb16_dat_i,\n  wb16_dat_o,\n  wb16_cyc_i,\n  wb16_stb_i,\n  wb16_we_i,\n  wb16_ack_o,\n\n  wbm_adr_o,\n  wbm_dat_o,\n  wbm_dat_i,\n  wbm_cyc_o,\n  wbm_stb_o,\n  wbm_we_o,\n  wbm_ack_i,\n  wbm_sel_o\n);\n\n\ninput wb_clk_i, wb_rst_i;\ninput [22:0] wb16_adr_i;\ninput [15:0] wb16_dat_i;\noutput [15:0] wb16_dat_o;\ninput wb16_cyc_i, wb16_stb_i, wb16_we_i;\noutput wb16_ack_o;\n\noutput [21:0] wbm_adr_o;\noutput [3:0] wbm_sel_o;\ninput [31:0] wbm_dat_i;\noutput [31:0] wbm_dat_o;\noutput wbm_cyc_o, wbm_stb_o, wbm_we_o;\ninput wbm_ack_i;\n\nreg [15:0] datlatch;\nreg wb16_ack_o, wbm_cyc_o, wbm_stb_o;\n\nassign wb16_dat_o = wb16_adr_i[0] ? datlatch : wbm_dat_i[15:0];\nalways @(wb16_adr_i or wb16_we_i or wb16_cyc_i or wb16_stb_i or wbm_ack_i) begin\n  wb16_ack_o = 1'b0;\n  wbm_cyc_o = 1'b0;\n  wbm_stb_o = 1'b0;\n  if (wb16_cyc_i && wb16_stb_i) begin\n    if (!wb16_we_i && wb16_adr_i[0]) begin\n      wb16_ack_o = 1'b1;\n    end else if (wb16_we_i && !wb16_adr_i[0]) begin\n      wb16_ack_o = 1'b1;\n    end else begin\n      wbm_cyc_o = 1'b1;\n      wbm_stb_o = 1'b1;\n      wb16_ack_o = wbm_ack_i;\n    end\n  end  \nend \n\nassign wbm_dat_o = {wb16_dat_i, datlatch};\nassign wbm_we_o = wb16_we_i;\nassign wbm_adr_o = wb16_adr_i[22:1];\nassign wbm_sel_o = 4'b1111;\nalways @(posedge wb_clk_i) begin\n  if (wbm_ack_i && wbm_stb_o && wbm_cyc_o && !wbm_we_o)\n    datlatch <= wbm_dat_i[31:16]; \n\n  if (wb16_cyc_i && wb16_stb_i && wb16_we_i && !wb16_adr_i[0])\n    datlatch <= wb16_dat_i;\nend\n\nendmodule",
+    "token_count": 171,
+    "description": "This module bridges a 16-bit Wishbone interface to a 32-bit Wishbone bus by mapping addresses, combining and splitting data, and controlling acknowledgments for coordinated read and write transactions."
+}

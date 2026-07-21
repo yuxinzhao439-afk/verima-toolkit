@@ -1,0 +1,78 @@
+{
+    "module_name": "wb_7seg_new",
+    "ports": [
+        {
+            "name": "clk_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "nrst_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "wb_adr_i",
+            "direction": "input",
+            "bit_width": 25
+        },
+        {
+            "name": "wb_dat_o",
+            "direction": "output",
+            "bit_width": 16
+        },
+        {
+            "name": "wb_dat_i",
+            "direction": "input",
+            "bit_width": 16
+        },
+        {
+            "name": "wb_sel_i",
+            "direction": "input",
+            "bit_width": 2
+        },
+        {
+            "name": "wb_we_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "wb_stb_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "wb_cyc_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "wb_ack_o",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "wb_err_o",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "wb_int_o",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "DISP_SEL",
+            "direction": "output",
+            "bit_width": 4
+        },
+        {
+            "name": "DISP_LED",
+            "direction": "output",
+            "bit_width": 7
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module wb_7seg_new (clk_i, nrst_i, wb_adr_i, wb_dat_o, wb_dat_i, wb_sel_i, wb_we_i, \n\twb_stb_i, wb_cyc_i, wb_ack_o, wb_err_o, wb_int_o, DISP_SEL, DISP_LED);\n\n\n\tinput clk_i;\n\tinput nrst_i;\n\tinput [24:1] wb_adr_i;\n\toutput [15:0] wb_dat_o;\n   \tinput [15:0] wb_dat_i;\n\tinput [1:0] wb_sel_i;\n   \tinput wb_we_i;\n\tinput wb_stb_i;\n\tinput wb_cyc_i;\n\toutput wb_ack_o;\n\toutput wb_err_o;\n\toutput wb_int_o;\n \toutput reg [3:0] DISP_SEL;\n\toutput reg [6:0] DISP_LED;\n\n\treg [15:0]\tdata_reg;\n\treg\t[6:0]\tdisp_cnt;\n\treg\t[3:0]\tdisp_data;\n\twire\t[6:0]\tdisp_data_led;\n\treg\t[3:0]\tdisp_pos;\n\n\talways @(posedge clk_i or negedge nrst_i)\n\tbegin\n\t\tif (nrst_i == 0)\n\t\t\tdata_reg <= 16'hABCD;\n\t\telse \n\t\t\tif (wb_stb_i && wb_we_i)\n\t\t\t\tdata_reg <= wb_dat_i;\n\tend\n\n\tassign wb_ack_o = wb_stb_i;\n\tassign wb_err_o = 1'b0;\n\tassign wb_int_o = 1'b0;\n\tassign wb_dat_o = data_reg;\n\n\talways @(posedge clk_i or negedge nrst_i)\n\tbegin\n\t\tif (nrst_i == 0)\n\t\t\tdisp_cnt <= 7'b0000000;\n\t\telse \n\t\t\tdisp_cnt <= disp_cnt + 1;\n\tend\n\n\talways @(posedge clk_i or negedge nrst_i)\n\tbegin\n\t\tif (nrst_i == 0)\n\t\t\tdisp_pos <= 4'b0010;\n\t\telse \n\t\t\tif (disp_cnt == 7'b1111111)\n\t\t\t\tdisp_pos <= {DISP_SEL[2] , DISP_SEL[1] , DISP_SEL[0] , DISP_SEL[3]};\n\tend\n\n\talways @(posedge clk_i or negedge nrst_i)\n\tbegin\n\t\tif (nrst_i == 0)\n\t\t\tdisp_data <= 4'b0000;\n\t\telse \n\t\t\tcase (DISP_SEL)\n\t\t\t\t4'b1000: disp_data <= data_reg[3:0];\n\t\t\t\t4'b0100: disp_data <= data_reg[7:4];\n\t\t\t\t4'b0010: disp_data <= data_reg[11:8];\n\t\t\t\t4'b0001: disp_data <= data_reg[15:12];\n\t\t\tendcase\n\tend\n\n\tdisp_dec u0 (disp_data, disp_data_led);\n\n\talways @(posedge clk_i or negedge nrst_i)\n\tbegin\n\t\tif (nrst_i == 0)\n\t\t\tDISP_LED <= 7'b0000000;\n\t\telse \n\t\t\tDISP_LED <= disp_data_led;\n\tend\n\n\talways @(posedge clk_i or negedge nrst_i)\n\tbegin\n\t\tif (nrst_i == 0)\n\t\t\tDISP_SEL <= 0;\n\t\telse \n\t\t\tDISP_SEL <= disp_pos;\n\tend\n\nendmodule",
+    "token_count": 241
+}

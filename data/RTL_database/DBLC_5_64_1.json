@@ -1,0 +1,33 @@
+{
+    "module_name": "DBLC_5_64",
+    "ports": [
+        {
+            "name": "PIN",
+            "direction": "input",
+            "bit_width": 33
+        },
+        {
+            "name": "GIN",
+            "direction": "input",
+            "bit_width": 65
+        },
+        {
+            "name": "PHI",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "POUT",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "GOUT",
+            "direction": "output",
+            "bit_width": 65
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module DBLC_5_64 ( PIN, GIN, PHI, POUT, GOUT );\ninput  [0:32] PIN;\ninput  [0:64] GIN;\ninput  PHI;\noutput [0:0] POUT;\noutput [0:64] GOUT;\n   INVBLOCK U10 (GIN[0] , PHI , GOUT[0] );\n   INVBLOCK U11 (GIN[1] , PHI , GOUT[1] );\n   INVBLOCK U12 (GIN[2] , PHI , GOUT[2] );\n   INVBLOCK U13 (GIN[3] , PHI , GOUT[3] );\n   INVBLOCK U14 (GIN[4] , PHI , GOUT[4] );\n   INVBLOCK U15 (GIN[5] , PHI , GOUT[5] );\n   INVBLOCK U16 (GIN[6] , PHI , GOUT[6] );\n   INVBLOCK U17 (GIN[7] , PHI , GOUT[7] );\n   INVBLOCK U18 (GIN[8] , PHI , GOUT[8] );\n   INVBLOCK U19 (GIN[9] , PHI , GOUT[9] );\n   INVBLOCK U110 (GIN[10] , PHI , GOUT[10] );\n   INVBLOCK U111 (GIN[11] , PHI , GOUT[11] );\n   INVBLOCK U112 (GIN[12] , PHI , GOUT[12] );\n   INVBLOCK U113 (GIN[13] , PHI , GOUT[13] );\n   INVBLOCK U114 (GIN[14] , PHI , GOUT[14] );\n   INVBLOCK U115 (GIN[15] , PHI , GOUT[15] );\n   INVBLOCK U116 (GIN[16] , PHI , GOUT[16] );\n   INVBLOCK U117 (GIN[17] , PHI , GOUT[17] );\n   INVBLOCK U118 (GIN[18] , PHI , GOUT[18] );\n   INVBLOCK U119 (GIN[19] , PHI , GOUT[19] );\n   INVBLOCK U120 (GIN[20] , PHI , GOUT[20] );\n   INVBLOCK U121 (GIN[21] , PHI , GOUT[21] );\n   INVBLOCK U122 (GIN[22] , PHI , GOUT[22] );\n   INVBLOCK U123 (GIN[23] , PHI , GOUT[23] );\n   INVBLOCK U124 (GIN[24] , PHI , GOUT[24] );\n   INVBLOCK U125 (GIN[25] , PHI , GOUT[25] );\n   INVBLOCK U126 (GIN[26] , PHI , GOUT[26] );\n   INVBLOCK U127 (GIN[27] , PHI , GOUT[27] );\n   INVBLOCK U128 (GIN[28] , PHI , GOUT[28] );\n   INVBLOCK U129 (GIN[29] , PHI , GOUT[29] );\n   INVBLOCK U130 (GIN[30] , PHI , GOUT[30] );\n   INVBLOCK U131 (GIN[31] , PHI , GOUT[31] );\n   BLOCK2A U232 (PIN[0] , GIN[0] , GIN[32] , PHI , GOUT[32] );\n   BLOCK2A U233 (PIN[1] , GIN[1] , GIN[33] , PHI , GOUT[33] );\n   BLOCK2A U234 (PIN[2] , GIN[2] , GIN[34] , PHI , GOUT[34] );\n   BLOCK2A U235 (PIN[3] , GIN[3] , GIN[35] , PHI , GOUT[35] );\n   BLOCK2A U236 (PIN[4] , GIN[4] , GIN[36] , PHI , GOUT[36] );\n   BLOCK2A U237 (PIN[5] , GIN[5] , GIN[37] , PHI , GOUT[37] );\n   BLOCK2A U238 (PIN[6] , GIN[6] , GIN[38] , PHI , GOUT[38] );\n   BLOCK2A U239 (PIN[7] , GIN[7] , GIN[39] , PHI , GOUT[39] );\n   BLOCK2A U240 (PIN[8] , GIN[8] , GIN[40] , PHI , GOUT[40] );\n   BLOCK2A U241 (PIN[9] , GIN[9] , GIN[41] , PHI , GOUT[41] );\n   BLOCK2A U242 (PIN[10] , GIN[10] , GIN[42] , PHI , GOUT[42] );\n   BLOCK2A U243 (PIN[11] , GIN[11] , GIN[43] , PHI , GOUT[43] );\n   BLOCK2A U244 (PIN[12] , GIN[12] , GIN[44] , PHI , GOUT[44] );\n   BLOCK2A U245 (PIN[13] , GIN[13] , GIN[45] , PHI , GOUT[45] );\n   BLOCK2A U246 (PIN[14] , GIN[14] , GIN[46] , PHI , GOUT[46] );\n   BLOCK2A U247 (PIN[15] , GIN[15] , GIN[47] , PHI , GOUT[47] );\n   BLOCK2A U248 (PIN[16] , GIN[16] , GIN[48] , PHI , GOUT[48] );\n   BLOCK2A U249 (PIN[17] , GIN[17] , GIN[49] , PHI , GOUT[49] );\n   BLOCK2A U250 (PIN[18] , GIN[18] , GIN[50] , PHI , GOUT[50] );\n   BLOCK2A U251 (PIN[19] , GIN[19] , GIN[51] , PHI , GOUT[51] );\n   BLOCK2A U252 (PIN[20] , GIN[20] , GIN[52] , PHI , GOUT[52] );\n   BLOCK2A U253 (PIN[21] , GIN[21] , GIN[53] , PHI , GOUT[53] );\n   BLOCK2A U254 (PIN[22] , GIN[22] , GIN[54] , PHI , GOUT[54] );\n   BLOCK2A U255 (PIN[23] , GIN[23] , GIN[55] , PHI , GOUT[55] );\n   BLOCK2A U256 (PIN[24] , GIN[24] , GIN[56] , PHI , GOUT[56] );\n   BLOCK2A U257 (PIN[25] , GIN[25] , GIN[57] , PHI , GOUT[57] );\n   BLOCK2A U258 (PIN[26] , GIN[26] , GIN[58] , PHI , GOUT[58] );\n   BLOCK2A U259 (PIN[27] , GIN[27] , GIN[59] , PHI , GOUT[59] );\n   BLOCK2A U260 (PIN[28] , GIN[28] , GIN[60] , PHI , GOUT[60] );\n   BLOCK2A U261 (PIN[29] , GIN[29] , GIN[61] , PHI , GOUT[61] );\n   BLOCK2A U262 (PIN[30] , GIN[30] , GIN[62] , PHI , GOUT[62] );\n   BLOCK2A U263 (PIN[31] , GIN[31] , GIN[63] , PHI , GOUT[63] );\n   BLOCK2 U364 (PIN[0] , PIN[32] , GIN[32] , GIN[64] , PHI , POUT[0] , GOUT[64] );\nendmodule",
+    "token_count": 419
+}

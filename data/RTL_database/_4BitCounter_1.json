@@ -1,0 +1,24 @@
+{
+    "module_name": "_4BitCounter",
+    "ports": [
+        {
+            "name": "in_clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "in_reset",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "out_count",
+            "direction": "output",
+            "bit_width": 4
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module _4BitCounter(\n\tinput wire in_clk,\n\tinput wire in_reset,\n\toutput wire [3:0] out_count);\n\n\tparameter _4BIT_COUNTER_EXPIRED = 4'd9;\n\t//\n\treg [3:0] _4bit_counter;\n\twire is_4bit_counter_expired;\n\t//\n\tassign is_4bit_counter_expired = (_4bit_counter == _4BIT_COUNTER_EXPIRED)? 1'b1: 1'b0;\n\t//\n\talways @(posedge in_clk or posedge in_reset)\n\tbegin\n\t\tif (in_reset)\n\t\t\t_4bit_counter <= 4'd0;\n\t\telse\n\t\tbegin\n\t\t\tif (is_4bit_counter_expired)\n\t\t\t\t_4bit_counter <= 4'd0;\n\t\t\telse\n\t\t\t\t_4bit_counter <= _4bit_counter + 4'd1;\n\t\tend\n\tend\n\t//\n\tassign out_count = _4bit_counter;\n\t//\nendmodule",
+    "token_count": 65,
+    "description": "This module implements a 4-bit counter that increments on each positive clock edge and resets to zero when it reaches a count of 9 or receives an external reset signal."
+}

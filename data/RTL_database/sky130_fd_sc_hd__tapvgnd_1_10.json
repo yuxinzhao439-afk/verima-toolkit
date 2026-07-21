@@ -1,0 +1,8 @@
+{
+    "module_name": "sky130_fd_sc_hd__tapvgnd_1",
+    "ports": [],
+    "comments": [],
+    "verilog_code": "module sky130_fd_sc_hd__tapvgnd_1 (\n    VPWR,\n    VGND,\n    VPB ,\n    VNB\n);\n\n    input VPWR;\n    input VGND;\n    input VPB ;\n    input VNB ;\n    sky130_fd_sc_hd__tapvgnd base (\n        .VPWR(VPWR),\n        .VGND(VGND),\n        .VPB(VPB),\n        .VNB(VNB)\n    );\n\nendmodule",
+    "token_count": 25,
+    "description": "This Verilog code defines a wrapper module that instantiates a tap cell dedicated to managing and connecting power (VPWR), ground (VGND), and body bias (VPB, VNB) signals in an integrated circuit."
+}

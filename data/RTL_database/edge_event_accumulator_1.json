@@ -1,0 +1,18 @@
+{
+  "module_name": "edge_event_accumulator",
+  "ports": [
+    {"name": "clk", "direction": "input", "bit_width": 1},
+    {"name": "rst_n", "direction": "input", "bit_width": 1},
+    {"name": "event_i", "direction": "input", "bit_width": 1},
+    {"name": "clear_i", "direction": "input", "bit_width": 1},
+    {"name": "count_o", "direction": "output", "bit_width": 8},
+    {"name": "overflow_o", "direction": "output", "bit_width": 1}
+  ],
+  "comments": [
+    "Counts rising edges on event_i.",
+    "The counter saturates at 255 and reports overflow while saturated."
+  ],
+  "verilog_code": "module edge_event_accumulator(\n    input  wire       clk,\n    input  wire       rst_n,\n    input  wire       event_i,\n    input  wire       clear_i,\n    output reg  [7:0] count_o,\n    output reg        overflow_o\n);\n\nreg event_q;\nwire event_rise = event_i & ~event_q;\n\nalways @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin\n        event_q <= 1'b0;\n    end else begin\n        event_q <= event_i;\n    end\nend\n\nalways @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin\n        count_o <= 8'd0;\n        overflow_o <= 1'b0;\n    end else if (clear_i) begin\n        count_o <= 8'd0;\n        overflow_o <= 1'b0;\n    end else if (event_rise) begin\n        if (count_o == 8'hff) begin\n            overflow_o <= 1'b1;\n        end else begin\n            count_o <= count_o + 8'd1;\n            overflow_o <= 1'b0;\n        end\n    end\nend\n\nendmodule\n",
+  "token_count": 244,
+  "description": "The module detects rising edges on an input event signal and accumulates them in an 8-bit saturating counter. A clear input resets the count, and an overflow flag is asserted when additional events arrive after the counter reaches its maximum value."
+}

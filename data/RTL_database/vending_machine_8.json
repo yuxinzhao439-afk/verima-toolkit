@@ -1,0 +1,35 @@
+{
+    "module_name": "vending_machine",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "rst",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "coin",
+            "direction": "input",
+            "bit_width": 2
+        },
+        {
+            "name": "product",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "change",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "x = 00->Rs0/-, x = 01->Rs5/-,x = 10->Rs10/-"
+    ],
+    "verilog_code": "module vending_machine(clk, rst, coin, product, change);\n  input clk, rst;\n  input [1:0] coin; // x = 00->Rs0/-, x = 01->Rs5/-,x = 10->Rs10/-\n  output product;\n  output reg change;\n  parameter A = 2'b00;\n  parameter B = 2'b01;\n  parameter C = 2'b10;\n  \n  reg [1:0] ps, ns;\n  always @(posedge clk or negedge rst) begin\n    if(!rst) begin \n      ps <= A;\n    end\n    else ps <= ns;\n  end\n  \n  always @(*) begin\n    case(ps)\n\t  A: begin\n\t    if(coin==00) begin\n\t\tchange = 0;\n\t\tns = A;\n\t\tend\n\t\telse if (coin == 01) begin\n\t\tchange = 0;\n\t\tns = B;\n\t\tend\n\t\telse begin\n\t\tchange = 0;\n\t\tns = C;\n\t\tend\n\t  end\n\t  B: begin\n\t    if(coin==00)begin\n\t\tchange = 0;\n\t\tns = B;\n\t\tend\n\t\telse if(coin == 01) begin\n\t\tchange = 0;\n\t\tns = C;\n\t\tend\n\t\telse begin\n\t\tchange = 0;\n\t\tns = A;\n\t\tend\n\t  end\n\t  C: begin\n\t    if(coin==00) begin\n\t\tchange = 0;\n\t\tns = C;\n\t\tend\n\t\telse if(coin==01) begin\n\t\tchange = 0;\n\t\tns = A;\n\t\tend\n\t\telse begin \n\t\tns = A;\n\t\tchange = 1;\n\t\tend\n\t  end\n\t  default: begin \n\t  ns = A;\n\t  change = 0;\n\t  end\n\tendcase\n\tend\n\t\n  assign product = ((ps==B | ps == C) & ns==A)?1:0;\nendmodule",
+    "token_count": 175
+}

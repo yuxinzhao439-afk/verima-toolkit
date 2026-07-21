@@ -1,0 +1,45 @@
+{
+    "module_name": "ad_csc",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "C1",
+            "direction": "input",
+            "bit_width": 17
+        },
+        {
+            "name": "C2",
+            "direction": "input",
+            "bit_width": 17
+        },
+        {
+            "name": "C3",
+            "direction": "input",
+            "bit_width": 17
+        },
+        {
+            "name": "C4",
+            "direction": "input",
+            "bit_width": 24
+        }
+    ],
+    "comments": [
+        "*******************************************************",
+        "data",
+        "constants",
+        "sync is delay matched",
+        "sign extended",
+        "internal wires",
+        "delay signals",
+        "pipeline DSPs for multiplications and additions",
+        "in RGB to YCbCr there are no overflows or underflows",
+        "the inputs are expected to be 1.4.20 format (output is 8bits)."
+    ],
+    "verilog_code": "module ad_csc #(\n\n  parameter   DELAY_DW    = 16,\n  parameter   MUL_COEF_DW = 17,\n  parameter   SUM_COEF_DW = 24,\n  parameter   YCbCr_2_RGB = 0) (\n\n  // data\n\n  input                             clk,\n  input        [   DELAY_DW-1:0]    sync,\n  input        [           23:0]    data,\n\n  // constants\n\n  input signed [MUL_COEF_DW-1:0]    C1,\n  input signed [MUL_COEF_DW-1:0]    C2,\n  input signed [MUL_COEF_DW-1:0]    C3,\n  input signed [SUM_COEF_DW-1:0]    C4,\n\n  // sync is delay matched\n\n  output       [   DELAY_DW-1:0]    csc_sync,\n  output       [            7:0]    csc_data);\n\n\n  localparam PIXEL_WD = 9; // sign extended\n  localparam MUL_DW = MUL_COEF_DW + PIXEL_WD -1;\n\n  // internal wires\n\n  reg  signed [        23:0]  data_d1;\n  reg  signed [        23:0]  data_d2;\n  reg  signed [    MUL_DW:0]  data_1;\n  reg  signed [    MUL_DW:0]  data_2;\n  reg  signed [    MUL_DW:0]  data_3;\n  reg  signed [    MUL_DW:0]  s_data_1;\n  reg  signed [    MUL_DW:0]  s_data_2;\n  reg  signed [    MUL_DW:0]  s_data_3;\n  reg         [DELAY_DW-1:0]  sync_1_m;\n  reg         [DELAY_DW-1:0]  sync_2_m;\n  reg         [DELAY_DW-1:0]  sync_3_m;\n  reg         [DELAY_DW-1:0]  sync_4_m;\n  reg         [         7:0]  csc_data_d;\n\n\n  wire signed [8:0]  color1;\n  wire signed [8:0]  color2;\n  wire signed [8:0]  color3;\n\n  // delay signals\n\n  always @(posedge clk) begin\n    data_d1 <= data;\n    data_d2 <= data_d1;\n    sync_1_m <= sync;\n    sync_2_m <= sync_1_m;\n    sync_3_m <= sync_2_m;\n    sync_4_m <= sync_3_m;\n  end\n\n  assign color1 = {1'd0,    data[23:16]};\n  assign color2 = {1'd0, data_d1[15: 8]};\n  assign color3 = {1'd0, data_d2[ 7: 0]};\n\n  // pipeline DSPs for multiplications and additions\n\n  always @(posedge clk) begin\n    data_1 <= color1 * C1;\n    data_2 <= color2 * C2;\n    data_3 <= color3 * C3;\n  end\n\n  always @(posedge clk) begin\n    s_data_1 <= data_1 + C4;\n    s_data_2 <= s_data_1 + data_2;\n    s_data_3 <= s_data_2 + data_3;\n  end\n\n  generate\n    // in RGB to YCbCr there are no overflows or underflows\n    if (YCbCr_2_RGB) begin\n      reg  [DELAY_DW-1:0]  sync_5_m;\n      // output registers, output is unsigned (0 if sum is < 0) and saturated.\n      // the inputs are expected to be 1.4.20 format (output is 8bits).\n\n      always @(posedge clk) begin\n        if (s_data_3[27] == 1'b1) begin\n          csc_data_d <= 8'h0;\n        end else if (s_data_3[26:24] != 3'b0) begin\n          csc_data_d <= 8'hff;\n        end else begin\n          csc_data_d <= s_data_3[22:15];\n        end\n        sync_5_m <= sync_4_m;\n      end\n      assign csc_data = csc_data_d;\n      assign csc_sync = sync_5_m;\n    end else begin\n      assign csc_data = s_data_3[23:16];\n      assign csc_sync = sync_4_m;\n    end\n  endgenerate\n\nendmodule",
+    "token_count": 357,
+    "description": "This module delays and splits a 24\u2010bit pixel into three 9\u2010bit channels, multiplies each by a coefficient, sums the results, and outputs a saturated 8\u2010bit value synchronized with the delayed pixel data."
+}

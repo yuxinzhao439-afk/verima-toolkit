@@ -1,0 +1,33 @@
+{
+    "module_name": "add_sub",
+    "ports": [
+        {
+            "name": "a",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "b",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "en",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "s",
+            "direction": "output",
+            "bit_width": 4
+        },
+        {
+            "name": "cout",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module add_sub(a,b,en,s,cout);\ninput [3:0]a,b;\ninput en;\noutput [3:0]s;\noutput cout;\nwire [2:0]c;\nfa_1 u0(a[0],(b[0]^en),en,s[0],c[0]);\nfa_1 u1(a[1],(b[1]^en),c[0],s[1],c[1]);\nfa_1 u2(a[2],(b[2]^en),c[1],s[2],c[2]);\nfa_1 u3(a[3],(b[3]^en),c[2],s[3],cout);\nendmodule",
+    "token_count": 50
+}

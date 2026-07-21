@@ -1,0 +1,40 @@
+{
+    "module_name": "altera_dpram_16x32",
+    "ports": [
+        {
+            "name": "clock",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "data",
+            "direction": "input",
+            "bit_width": 32
+        },
+        {
+            "name": "rdaddress",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "wraddress",
+            "direction": "input",
+            "bit_width": 4
+        },
+        {
+            "name": "wren",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "q",
+            "direction": "output",
+            "bit_width": 32
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module altera_dpram_16x32 (\n\tclock,\n\tdata,\n\trdaddress,\n\twraddress,\n\twren,\n\tq);\n\n\n\tinput\t  clock;\n\tinput\t[31:0]  data;\n\tinput\t[3:0]  rdaddress;\n\tinput\t[3:0]  wraddress;\n\tinput\t  wren;\n\toutput\t[31:0]  q;\n\n\twire [31:0] sub_wire0;\n\twire [31:0] q = sub_wire0[31:0];\n\n\taltsyncram\taltsyncram_component (\n\t\t\t\t.wren_a (wren),\n\t\t\t\t.clock0 (clock),\n\t\t\t\t.address_a (wraddress),\n\t\t\t\t.address_b (rdaddress),\n\t\t\t\t.data_a (data),\n\t\t\t\t.q_b (sub_wire0),\n\t\t\t\t.aclr0 (1'b0),\n\t\t\t\t.aclr1 (1'b0),\n\t\t\t\t.clocken1 (1'b1),\n\t\t\t\t.clocken0 (1'b1),\n\t\t\t\t.q_a (),\n\t\t\t\t.data_b ({32{1'b1}}),\n\t\t\t\t.rden_b (1'b1),\n\t\t\t\t.wren_b (1'b0),\n\t\t\t\t.byteena_b (1'b1),\n\t\t\t\t.addressstall_a (1'b0),\n\t\t\t\t.byteena_a (1'b1),\n\t\t\t\t.addressstall_b (1'b0),\n\t\t\t\t.clock1 (1'b1));\n\tdefparam\n\t\taltsyncram_component.address_reg_b = \"CLOCK0\",\n\t\taltsyncram_component.clock_enable_input_a = \"BYPASS\",\n\t\taltsyncram_component.clock_enable_input_b = \"BYPASS\",\n\t\taltsyncram_component.clock_enable_output_b = \"BYPASS\",\n\t\taltsyncram_component.intended_device_family = \"Cyclone II\",\n\t\taltsyncram_component.lpm_type = \"altsyncram\",\n\t\taltsyncram_component.numwords_a = 16,\n\t\taltsyncram_component.numwords_b = 16,\n\t\taltsyncram_component.operation_mode = \"DUAL_PORT\",\n\t\taltsyncram_component.outdata_aclr_b = \"NONE\",\n\t\taltsyncram_component.outdata_reg_b = \"UNREGISTERED\",\n\t\taltsyncram_component.power_up_uninitialized = \"FALSE\",\n\t\taltsyncram_component.read_during_write_mode_mixed_ports = \"DONT_CARE\",\n\t\taltsyncram_component.widthad_a = 4,\n\t\taltsyncram_component.widthad_b = 4,\n\t\taltsyncram_component.width_a = 32,\n\t\taltsyncram_component.width_b = 32,\n\t\taltsyncram_component.width_byteena_a = 1;\n\n\nendmodule",
+    "token_count": 116,
+    "description": "This module implements a dual-port 16x32 synchronous RAM using an Altera altsyncram primitive, allowing simultaneous reading from one port and writing to another with a common clock.",
+    "classification": "Memory Components"
+}

@@ -1,0 +1,26 @@
+{
+    "module_name": "ztex_ufm1_15d3",
+    "ports": [
+        {
+            "name": "fxclk_in",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "read",
+            "direction": "input",
+            "bit_width": 8
+        },
+        {
+            "name": "write",
+            "direction": "output",
+            "bit_width": 8
+        }
+    ],
+    "comments": [
+        "due to TIG's"
+    ],
+    "verilog_code": "module ztex_ufm1_15d3 (fxclk_in, reset, clk_reset, pll_stop,  dcm_progclk, dcm_progdata, dcm_progen,  rd_clk, wr_clk, wr_start, read, write);\n\n\n\tinput fxclk_in, reset, clk_reset, pll_stop, dcm_progclk, dcm_progdata, dcm_progen, rd_clk, wr_clk, wr_start;\n\tinput [7:0] read;\n\toutput [7:0] write;\n\n\treg [3:0] rd_clk_b, wr_clk_b;\n\treg wr_start_b1, wr_start_b2, reset_buf;\n\treg dcm_progclk_buf, dcm_progdata_buf, dcm_progen_buf;\n\treg [4:0] wr_delay;\n\treg [351:0] inbuf, inbuf_tmp;\n\treg [95:0] outbuf;\n\treg [7:0] read_buf, write_buf;\n\t\n\twire fxclk, clk, dcm_clk, pll_fb, pll_clk0, dcm_locked, pll_reset;\n\twire [2:1] dcm_status;\n\twire [31:0] golden_nonce, nonce2, hash2;\n\t\n\tminer253 m (\n\t    .clk(clk),\n\t    .reset(reset_buf),\n\t    .midstate(inbuf[351:96]),\n\t    .data(inbuf[95:0]),\n\t    .golden_nonce(golden_nonce),\n\t    .nonce2(nonce2),\n\t    .hash2(hash2)\n\t);\n\n\tBUFG bufg_fxclk (\n          .I(fxclk_in),\n          .O(fxclk)\n        );\n\n\tBUFG bufg_clk (\n          .I(pll_clk0),\n          .O(clk)\n        );\n\n        DCM_CLKGEN #(\n\t  .CLKFX_DIVIDE(4.0),\n          .CLKFX_MULTIPLY(32),\n          .CLKFXDV_DIVIDE(2),\n          .CLKIN_PERIOD(20.8333)\n\t) \n\tdcm0 (\n    \t  .CLKIN(fxclk),\n          .CLKFXDV(dcm_clk),\n          .FREEZEDCM(1'b0),\n          .PROGCLK(dcm_progclk_buf),\n          .PROGDATA(dcm_progdata_buf),\n          .PROGEN(dcm_progen_buf),\n          .LOCKED(dcm_locked),\n          .STATUS(dcm_status),\n          .RST(clk_reset)\n\t);\n\n\tPLL_BASE #(\n    \t    .BANDWIDTH(\"LOW\"),\n    \t    .CLKFBOUT_MULT(4),\n    \t    .CLKOUT0_DIVIDE(4),\n    \t    .CLKOUT0_DUTY_CYCLE(0.5),\n    \t    .CLK_FEEDBACK(\"CLKFBOUT\"), \n    \t    .COMPENSATION(\"INTERNAL\"),\n\t    .DIVCLK_DIVIDE(1),\n    \t    .REF_JITTER(0.10),\n\t    .RESET_ON_LOSS_OF_LOCK(\"FALSE\")\n       )\n       pll0 (\n    \t    .CLKFBOUT(pll_fb),\n\t    .CLKOUT0(pll_clk0),\n\t    .CLKFBIN(pll_fb),\n\t    .CLKIN(dcm_clk),\n\t    .RST(pll_reset)\n\t);\n\n\tassign write = write_buf;\n\tassign pll_reset = pll_stop | ~dcm_locked | clk_reset | dcm_status[2];\n\t\n\talways @ (posedge clk)\n\tbegin\n    \t\tif ( (rd_clk_b[3] == rd_clk_b[2]) && (rd_clk_b[2] == rd_clk_b[1]) && (rd_clk_b[1] != rd_clk_b[0]) )\n\t\tbegin\n\t\t    inbuf_tmp[351:344] <= read_buf;\n\t\t    inbuf_tmp[343:0] <= inbuf_tmp[351:8];\n\t\tend;\n\t\tinbuf <= inbuf_tmp;  // due to TIG's\n\t\t    \n\t\tif ( wr_start_b1 && wr_start_b2 )\n\t\tbegin\n   \t\t    wr_delay <= 5'd0;\n\t\tend else \n\t\tbegin\n\t\t    wr_delay[0] <= 1'b1;\n\t\t    wr_delay[4:1] <= wr_delay[3:0];\n\t\tend\n\t\t\n\t\tif ( ! wr_delay[4] ) \n\t\tbegin\n   \t\t    outbuf <= { hash2, nonce2, golden_nonce };\n   \t\tend else\n   \t\tbegin\n\t\t    if ( (wr_clk_b[3] == wr_clk_b[2]) && (wr_clk_b[2] == wr_clk_b[1]) && (wr_clk_b[1] != wr_clk_b[0]) ) \n\t\t\toutbuf[87:0] <= outbuf[95:8];\n   \t\tend\n\n\t\tread_buf <= read;\n\t\twrite_buf <= outbuf[7:0];\n\n\t\trd_clk_b[0] <= rd_clk;\n\t\trd_clk_b[3:1] <= rd_clk_b[2:0];\n\n\t\twr_clk_b[0] <= wr_clk;\n\t\twr_clk_b[3:1] <= wr_clk_b[2:0];\n\n\t\twr_start_b1 <= wr_start;\n\t\twr_start_b2 <= wr_start_b1;\n\n\t\t\n\t\treset_buf <= reset;\n\tend\n\n\talways @ (posedge fxclk)\n\tbegin\n\t\tdcm_progclk_buf <= dcm_progclk;\n\t\tdcm_progdata_buf <= dcm_progdata;\n\t\tdcm_progen_buf <= dcm_progen;\n\tend\n\n\nendmodule",
+    "token_count": 316,
+    "description": "This module shifts incoming 8-bit data into a buffer for a mining engine that computes cryptographic hashes and nonces, then synchronizes and outputs the results via clock management using DCM and PLL."
+}

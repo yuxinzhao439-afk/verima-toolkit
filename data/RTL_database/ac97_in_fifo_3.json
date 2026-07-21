@@ -1,0 +1,71 @@
+{
+    "module_name": "ac97_in_fifo",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "en",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "mode",
+            "direction": "input",
+            "bit_width": 2
+        },
+        {
+            "name": "din",
+            "direction": "input",
+            "bit_width": 20
+        },
+        {
+            "name": "we",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "dout",
+            "direction": "output",
+            "bit_width": 32
+        },
+        {
+            "name": "re",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "status",
+            "direction": "output",
+            "bit_width": 2
+        },
+        {
+            "name": "full",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "empty",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "//////////////////////////////////////////////////////////////////",
+        "Local Wires",
+        "//////////////////////////////////////////////////////////////////",
+        "Misc Logic",
+        "16 Bit Mode",
+        "Fifo Output",
+        "Fifo Input Half Word Latch",
+        "synopsys parallel_case full_case",
+        "16 Bit Output",
+        "18 bit Output",
+        "20 Bit Output"
+    ],
+    "verilog_code": "module ac97_in_fifo (clk, rst, en, mode, din, we, dout, re, status, full, empty);\n\n\ninput\t\tclk, rst;\ninput\t\ten;\ninput\t[1:0]\tmode;\ninput\t[19:0]\tdin;\ninput\t\twe;\noutput\t[31:0]\tdout;\ninput\t\tre;\noutput\t[1:0]\tstatus;\noutput\t\tfull;\noutput\t\tempty;\n\n\n////////////////////////////////////////////////////////////////////\n//\n// Local Wires\n//\n\nreg\t[31:0]\tmem[0:15];\nreg\t[31:0]\tdout;\n\nreg\t[5:0]\twp;\nreg\t[4:0]\trp;\n\nwire\t[5:0]\twp_p1;\n\nreg\t[1:0]\tstatus;\nreg\t[15:0]\tdin_tmp1;\nreg\t[31:0]\tdin_tmp;\nwire\t\tm16b;\nreg\t\tfull, empty;\n\n////////////////////////////////////////////////////////////////////\n//\n// Misc Logic\n//\n\nassign m16b = (mode == 2'h0);\t// 16 Bit Mode\n\nalways @(posedge clk)\n\tif(!en)\t\twp <= #1 6'h0;\n\telse\n\tif(we)\t\twp <= #1 wp_p1;\n\nassign wp_p1 = m16b ? (wp + 6'h1) : (wp + 6'h2);\n\nalways @(posedge clk)\n\tif(!en)\t\trp <= #1 5'h0;\n\telse\n\tif(re)\t\trp <= #1 rp + 5'h1;\n\nalways @(posedge clk)\n\tstatus <= #1 ((rp[3:2] - wp[4:3]) - 2'h1);\n\nalways @(posedge clk)\n\tempty <= #1 (wp[5:1] == rp[4:0]) & (m16b ? !wp[0] : 1'b0);\n\nalways @(posedge clk)\n\tfull  <= #1 (wp[4:1] == rp[3:0]) & (wp[5] != rp[4]);\n\n// Fifo Output\nalways @(posedge clk)\n\tdout <= #1 mem[ rp[3:0] ];\n\n// Fifo Input Half Word Latch\nalways @(posedge clk)\n\tif(we & !wp[0])\tdin_tmp1 <= #1 din[19:4];\n\nalways @(mode or din_tmp1 or din)\n\tcase(mode)\t// synopsys parallel_case full_case\n\t   2'h0: din_tmp = {din[19:4], din_tmp1};\t// 16 Bit Output\n\t   2'h1: din_tmp = {14'h0, din[19:2]};\t\t// 18 bit Output\n\t   2'h2: din_tmp = {11'h0, din[19:0]};\t\t// 20 Bit Output\n\tendcase\n\nalways @(posedge clk)\n\tif(we & (!m16b | (m16b & wp[0]) ) )\tmem[ wp[4:1] ] <= #1 din_tmp;\n\nendmodule",
+    "token_count": 283,
+    "description": "The module implements an adjustable-width FIFO buffer for AC'97 input data, managing 16-, 18-, or 20-bit modes via half-word latching, pointer arithmetic for write and read operations, and updating full, empty, and status signals."
+}

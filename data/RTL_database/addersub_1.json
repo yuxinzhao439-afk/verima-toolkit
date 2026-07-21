@@ -1,0 +1,28 @@
+{
+    "module_name": "AdderSub",
+    "ports": [
+        {
+            "name": "sub",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "input1",
+            "direction": "input",
+            "bit_width": 32
+        },
+        {
+            "name": "input2",
+            "direction": "input",
+            "bit_width": 32
+        },
+        {
+            "name": "adderout",
+            "direction": "output",
+            "bit_width": 32
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module AdderSub (\n    input sub,\n    input [31:0] input1,\n    input [31:0] input2,\n    output [31:0] adderout\n);\n\n    wire co;\n    wire ci;\n    wire [31:0] b2;\n    \n    assign ci=sub?1:0;\n    assign b2=sub?~input2:input2;\n    \n    rca32 r(input1,b2,ci,adderout,co);\nendmodule",
+    "token_count": 42
+}

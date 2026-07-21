@@ -1,0 +1,86 @@
+{
+    "module_name": "xgate_tdo_mux",
+    "ports": [
+        {
+            "name": "sel_bypass",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sel_bsd",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sel_id",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "sel_udi_1",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "bypass_so",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "bsd_so",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "id_so",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "user1_so",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "ir_so",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "shift_dr",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "shift_ir",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "update_clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "jtag_reset_n",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "jtag_tdo",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "jtag_tdo_en",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "JTAG TDO Retiming Register",
+        "JTAG Output Enable Register"
+    ],
+    "verilog_code": "module xgate_tdo_mux (\n    input  sel_bypass,\n    input  sel_bsd,\n    input  sel_id,\n    input  sel_udi_1,\n\n    input  bypass_so,\n    input  bsd_so,\n    input  id_so,\n    input  user1_so,\n    input  ir_so,\n\n    input  shift_dr,\n    input  shift_ir,\n    input  update_clk,\n    input  jtag_reset_n,\n\n    output reg jtag_tdo,\n    output reg jtag_tdo_en\n  );\n\n\n  wire bypass_gate = shift_dr && sel_bypass && bypass_so;\n  wire bsd_gate    = shift_dr && sel_bsd    && bsd_so;\n  wire id_gate     = shift_dr && sel_id     && id_so;\n  wire udi_1_gate  = shift_dr && sel_udi_1  && user1_so;\n  wire ir_gate     = shift_ir && ir_so;\n\n  wire jtag_tdo_mux = bypass_gate || bsd_gate || id_gate || udi_1_gate || ir_gate;\n\n  // JTAG TDO Retiming Register\n  always @(posedge update_clk or negedge jtag_reset_n)\n    if (!jtag_reset_n)\n      jtag_tdo <= 0;\n    else\n      jtag_tdo <= jtag_tdo_mux;\n\n  // JTAG Output Enable Register\n  always @(posedge update_clk or negedge jtag_reset_n)\n    if (!jtag_reset_n)\n      jtag_tdo_en <= 0;\n    else\n      jtag_tdo_en <= shift_dr || shift_ir;\n\nendmodule",
+    "token_count": 123
+}

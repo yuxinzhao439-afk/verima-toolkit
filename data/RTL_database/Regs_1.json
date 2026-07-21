@@ -1,0 +1,100 @@
+{
+    "module_name": "regs",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "rst",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "we_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "waddr_i",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "wdata_i",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "jtag_we_i",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "jtag_addr_i",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "jtag_data_i",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "raddr1_i",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "rdata1_o",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "raddr2_i",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "rdata2_o",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "jtag_data_o",
+            "direction": "output",
+            "bit_width": null
+        }
+    ],
+    "comments": [
+        "from ex",
+        "\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u00a0\u0087\u00e5\u00bf\u0097",
+        "\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e5\u009c\u00b0\u00e5\u009d\u0080",
+        "\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "from jtag",
+        "\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u00a0\u0087\u00e5\u00bf\u0097",
+        "\u00e8\u00af\u00bb\u00e3\u0080\u0081\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e5\u009c\u00b0\u00e5\u009d\u0080",
+        "\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "from id",
+        "\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a81\u00e5\u009c\u00b0\u00e5\u009d\u0080",
+        "to id",
+        "\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a81\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "from id",
+        "\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a82\u00e5\u009c\u00b0\u00e5\u009d\u0080",
+        "to id",
+        "\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a82\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "to jtag",
+        "\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8",
+        "\u00e4\u00bc\u0098\u00e5\u0085\u0088ex\u00e6\u00a8\u00a1\u00e5\u009d\u0097\u00e5\u0086\u0099\u00e6\u0093\u008d\u00e4\u00bd\u009c",
+        "\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a81",
+        "\u00e5\u00a6\u0082\u00e6\u009e\u009c\u00e8\u00af\u00bb\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00e7\u00ad\u0089\u00e4\u00ba\u008e\u00e5\u0086\u0099\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00ef\u00bc\u008c\u00e5\u00b9\u00b6\u00e4\u00b8\u0094\u00e6\u00ad\u00a3\u00e5\u009c\u00a8\u00e5\u0086\u0099\u00e6\u0093\u008d\u00e4\u00bd\u009c\u00ef\u00bc\u008c\u00e5\u0088\u0099\u00e7\u009b\u00b4\u00e6\u008e\u00a5\u00e8\u00bf\u0094\u00e5\u009b\u009e\u00e5\u0086\u0099\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a82",
+        "\u00e5\u00a6\u0082\u00e6\u009e\u009c\u00e8\u00af\u00bb\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00e7\u00ad\u0089\u00e4\u00ba\u008e\u00e5\u0086\u0099\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00ef\u00bc\u008c\u00e5\u00b9\u00b6\u00e4\u00b8\u0094\u00e6\u00ad\u00a3\u00e5\u009c\u00a8\u00e5\u0086\u0099\u00e6\u0093\u008d\u00e4\u00bd\u009c\u00ef\u00bc\u008c\u00e5\u0088\u0099\u00e7\u009b\u00b4\u00e6\u008e\u00a5\u00e8\u00bf\u0094\u00e5\u009b\u009e\u00e5\u0086\u0099\u00e6\u0095\u00b0\u00e6\u008d\u00ae",
+        "jtag\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8"
+    ],
+    "verilog_code": "module regs(\n\n    input wire clk,\n    input wire rst,\n\n    // from ex\n    input wire we_i,                      // \u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u00a0\u0087\u00e5\u00bf\u0097\n    input wire[`RegAddrBus] waddr_i,      // \u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e5\u009c\u00b0\u00e5\u009d\u0080\n    input wire[`RegBus] wdata_i,          // \u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n\n    // from jtag\n    input wire jtag_we_i,                 // \u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u00a0\u0087\u00e5\u00bf\u0097\n    input wire[`RegAddrBus] jtag_addr_i,  // \u00e8\u00af\u00bb\u00e3\u0080\u0081\u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e5\u009c\u00b0\u00e5\u009d\u0080\n    input wire[`RegBus] jtag_data_i,      // \u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n\n    // from id\n    input wire[`RegAddrBus] raddr1_i,     // \u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a81\u00e5\u009c\u00b0\u00e5\u009d\u0080\n\n    // to id\n    output reg[`RegBus] rdata1_o,         // \u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a81\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n\n    // from id\n    input wire[`RegAddrBus] raddr2_i,     // \u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a82\u00e5\u009c\u00b0\u00e5\u009d\u0080\n\n    // to id\n    output reg[`RegBus] rdata2_o,         // \u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a82\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n\n    // to jtag\n    output reg[`RegBus] jtag_data_o       // \u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n\n    );\n\n    reg[`RegBus] regs[0:`RegNum - 1];\n\n    // \u00e5\u0086\u0099\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\n    always @ (posedge clk) begin\n        if (rst == `RstDisable) begin\n            // \u00e4\u00bc\u0098\u00e5\u0085\u0088ex\u00e6\u00a8\u00a1\u00e5\u009d\u0097\u00e5\u0086\u0099\u00e6\u0093\u008d\u00e4\u00bd\u009c\n            if ((we_i == `WriteEnable) && (waddr_i != `ZeroReg)) begin\n                regs[waddr_i] <= wdata_i;\n            end else if ((jtag_we_i == `WriteEnable) && (jtag_addr_i != `ZeroReg)) begin\n                regs[jtag_addr_i] <= jtag_data_i;\n            end\n        end\n    end\n\n    // \u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a81\n    always @ (*) begin\n        if (raddr1_i == `ZeroReg) begin\n            rdata1_o = `ZeroWord;\n        // \u00e5\u00a6\u0082\u00e6\u009e\u009c\u00e8\u00af\u00bb\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00e7\u00ad\u0089\u00e4\u00ba\u008e\u00e5\u0086\u0099\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00ef\u00bc\u008c\u00e5\u00b9\u00b6\u00e4\u00b8\u0094\u00e6\u00ad\u00a3\u00e5\u009c\u00a8\u00e5\u0086\u0099\u00e6\u0093\u008d\u00e4\u00bd\u009c\u00ef\u00bc\u008c\u00e5\u0088\u0099\u00e7\u009b\u00b4\u00e6\u008e\u00a5\u00e8\u00bf\u0094\u00e5\u009b\u009e\u00e5\u0086\u0099\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n        end else if (raddr1_i == waddr_i && we_i == `WriteEnable) begin\n            rdata1_o = wdata_i;\n        end else begin\n            rdata1_o = regs[raddr1_i];\n        end\n    end\n\n    // \u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a82\n    always @ (*) begin\n        if (raddr2_i == `ZeroReg) begin\n            rdata2_o = `ZeroWord;\n        // \u00e5\u00a6\u0082\u00e6\u009e\u009c\u00e8\u00af\u00bb\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00e7\u00ad\u0089\u00e4\u00ba\u008e\u00e5\u0086\u0099\u00e5\u009c\u00b0\u00e5\u009d\u0080\u00ef\u00bc\u008c\u00e5\u00b9\u00b6\u00e4\u00b8\u0094\u00e6\u00ad\u00a3\u00e5\u009c\u00a8\u00e5\u0086\u0099\u00e6\u0093\u008d\u00e4\u00bd\u009c\u00ef\u00bc\u008c\u00e5\u0088\u0099\u00e7\u009b\u00b4\u00e6\u008e\u00a5\u00e8\u00bf\u0094\u00e5\u009b\u009e\u00e5\u0086\u0099\u00e6\u0095\u00b0\u00e6\u008d\u00ae\n        end else if (raddr2_i == waddr_i && we_i == `WriteEnable) begin\n            rdata2_o = wdata_i;\n        end else begin\n            rdata2_o = regs[raddr2_i];\n        end\n    end\n\n    // jtag\u00e8\u00af\u00bb\u00e5\u00af\u0084\u00e5\u00ad\u0098\u00e5\u0099\u00a8\n    always @ (*) begin\n        if (jtag_addr_i == `ZeroReg) begin\n            jtag_data_o = `ZeroWord;\n        end else begin\n            jtag_data_o = regs[jtag_addr_i];\n        end\n    end\n\nendmodule",
+    "token_count": 216,
+    "description": "This module implements a register file that supports synchronous writes via two interfaces (EX and JTAG) and asynchronous reads from two ports, including write bypassing for immediate read visibility and hardwiring register zero to zero."
+}

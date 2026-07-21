@@ -1,0 +1,141 @@
+{
+    "module_name": "accelerator",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "reset",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "data_bus",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "non_zero_num_bus",
+            "direction": "input",
+            "bit_width": 40
+        },
+        {
+            "name": "weight_enable_top",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "broad_cast_enable",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "tag_in_bus",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "acc",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "done",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "sum_out_rd",
+            "direction": "input",
+            "bit_width": null
+        },
+        {
+            "name": "data_bus_rd",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "psum_tag_rd",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "sum_out_bus",
+            "direction": "output",
+            "bit_width": null
+        },
+        {
+            "name": "sum_vd",
+            "direction": "output",
+            "bit_width": null
+        }
+    ],
+    "comments": [
+        "fetaure and weight spad width; max lenght of the k-subvector that can be assigned to a PE",
+        "PE array row/column dimension",
+        "PE array row dimension",
+        "the maximum number of non-zeros",
+        "for example cora dataset the number of vertices is 2733, thus we require 12 bits to index/tag the partial result for a node. This is used for assiging tag bits to the partial result, i.e., tag_out",
+        "inputs",
+        "fixed/variable?",
+        "one weight/feature select pin for each PE in the row",
+        "top start signal for the merge PEs",
+        "outputs",
+        "top level output needs to be three dimensional too?",
+        "top done signal for the merge PEs",
+        "interanl wires",
+        "2D data and non zero address",
+        "2D  tag comes from the top module and sliced column-wise for a input to the merge PEs (a row of merge PEs)",
+        "wire  [NUM_NODES-1:0] tag_out_2d [0:ROW_DIM-1];",
+        "2D sum out is 2D output of the PE row",
+        "each of them is sliced column-wise for a output of the Megre PEs (a row of merge PEs)",
+        "converts from input 3d data bus to 2d",
+        "converts from the 3d non zero add bus to 2d",
+        "assign tag_out_2d[i]=tag_in_bus[(i+1)*NUM_NODES-1:i*NUM_NODES]; // converts from the 3d non zero add bus to 2d",
+        "connect the 16 rows here",
+        "genvar i;",
+        ".data_out(),",
+        ".done()",
+        "assign non_zero_2d[i][ADDR_WIDTH*4-1:0]",
+        "PE_ROW_4 #(\n      .FEAT_WIDTH(FEAT_WIDTH),                  \n      .WGT_WIDTH(WGT_WIDTH),             \n      .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n      .SPAD_WIDTH(SPAD_WIDTH),\n      .PE_DIM (PE_DIM),              \n      .NZ_WIDTH(NZ_WIDTH),              \n      .NUM_NODES(NUM_NODES)\n    )PE_ROW(\n      .clk(clk),\n      .reset(reset),\n      .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*4-1:0]), \n      .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n      //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n      .non_zero_num (non_zero_num[i][1:0]),\n      .broad_cast_enable(broad_cast_enable[i]),\n      .weight_enable_top(weight_enable_top[LOG_PE_DIM*i+LOG_PE_DIM-1:LOG_PE_DIM*i]),\n      .acc(acc[i]),\n      .done(done[i]),\n      .psum_rd(psum_rd[i]),\n      \n      .sum_out_bus(sum_out_2d[i]), // need to fix this; this is the port which goes to the merge pe input to eventually to the output\n      .out_vd(psum_vd[i]),\n      .data_bus_rd(data_bus_rd[i])\n    );",
+        "first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //",
+        ".weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them",
+        ".w_index(w_index),",
+        ".data_rd(pe_rd[i]),",
+        "COL",
+        ".data_out(),",
+        ".done()",
+        "assign non_zero_2d[i][ADDR_WIDTH*5-1:0]=non_zero_add_bus[(i+1)*ADDR_WIDTH*5-8*ADDR_WIDTH-1:i*ADDR_WIDTH*5-8*ADDR_WIDTH];",
+        "PE_ROW_5 #(\n      .FEAT_WIDTH(FEAT_WIDTH),         \n      .WGT_WIDTH(WGT_WIDTH),             \n      .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n      .SPAD_WIDTH(SPAD_WIDTH),\n      .PE_DIM (PE_DIM),              \n      .NZ_WIDTH(NZ_WIDTH),              \n      .NUM_NODES(NUM_NODES)\n    )PE_ROW(\n      .clk(clk),\n      .reset(reset),\n      .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*5-1:0]), \n      .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n      //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n      .non_zero_num (non_zero_num[i]),\n      .broad_cast_enable(broad_cast_enable[i]),\n      .weight_enable_top(weight_enable_top[LOG_PE_DIM*i+LOG_PE_DIM-1:LOG_PE_DIM*i]),\n      .acc(acc[i]),\n      .done(done[i]),\n      .psum_rd(psum_rd[i]),\n      \n      .sum_out_bus(sum_out_2d[i]), \n      .out_vd(psum_vd[i]),\n      .data_bus_rd(data_bus_rd[i])\n    );",
+        "first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //",
+        ".weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them",
+        ".w_index(w_index),",
+        ".data_rd(pe_rd[i]),",
+        "COL",
+        ".data_out(),",
+        ".done()",
+        "assign non_zero_2d[i][ADDR_WIDTH*6-1:0]=non_zero_add_bus[(i+1)*ADDR_WIDTH*6-20*ADDR_WIDTH-1:i*ADDR_WIDTH*6-20*ADDR_WIDTH];",
+        "PE_ROW_6 #(\n      .FEAT_WIDTH(FEAT_WIDTH),                  \n      .WGT_WIDTH(WGT_WIDTH),             \n      .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n      .SPAD_WIDTH(SPAD_WIDTH),\n      .PE_DIM (PE_DIM),              \n      .NZ_WIDTH(NZ_WIDTH),              \n      .NUM_NODES(NUM_NODES)\n    )PE_ROW(\n      .clk(clk),\n      .reset(reset),\n      .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*6-1:0]), \n      .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n      //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n      .non_zero_num (non_zero_num[i]),\n      .broad_cast_enable(broad_cast_enable[i]),\n      .weight_enable_top(weight_enable_top[LOG_PE_DIM*i+LOG_PE_DIM-1:LOG_PE_DIM*i]),\n      .acc(acc[i]),\n      .done(done[i]),\n      .psum_rd(psum_rd[i]),\n      \n      .sum_out_bus(sum_out_2d[i]) , \n      .out_vd(psum_vd[i]),\n      .data_bus_rd(data_bus_rd[i])\n    );",
+        "ends COL",
+        "ends if",
+        "PE_ROW",
+        "wires for final psum out and tag out of the PE array",
+        "wire  [PE_DIM-1:0] psum_tag_rd[0:ROW_DIM-1];",
+        "wire  [PE_DIM-1:0]m_ena,",
+        "genvar i;",
+        ".PSUM_WIDTH(FEAT_WIDTH),",
+        ".psum_in({ [PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[0],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[1],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[2],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[3],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[4],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[5],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[6],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[7],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[8],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[9],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[10],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[11],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[12],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[13],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[14],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[15] }), //have to come from each PE column",
+        ".tag_in ({ [PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[0],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[1],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[2],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[3],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[4],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[5],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[6],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[7],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[8],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[9],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[10],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[11],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[12],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[13],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[14],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[15] }),  // comes from the top module // can have 16 different tags coming in at worst case // taking 16 bits at a time from each row",
+        ".done  (done_top[i]), // connects to the top output signal done when finishes computation",
+        ".tag_rec_rd(),",
+        "MERGE_PE_CONNECTION",
+        "converts the final psum and tag out from 2d to 3d format",
+        "FINAL 2D TO 3D CONVERION",
+        "assign tag_out_bus[(i+1)*NUM_NODES*PE_DIM-1:i*NUM_NODES*PE_DIM]=final_tag_2d_out[i];"
+    ],
+    "verilog_code": "module accelerator #(\n  parameter integer  FEAT_WIDTH                   = 1, // input fetaure bit width\n  parameter integer  WGT_WIDTH                    = 8, // input weight bit widthweight_enable_top\n  parameter integer  PE_OUT_WIDTH                 = 8, // output width for the sum\n  parameter integer  SPAD_WIDTH                   = 64, // fetaure and weight spad width; max lenght of the k-subvector that can be assigned to a PE\n  parameter integer  PE_DIM                       = 16, // PE array row/column dimension\n  parameter integer  ROW_DIM                      = 16, // PE array row dimension\n  parameter integer  NZ_WIDTH                     = 16, // the maximum number of non-zeros \n  parameter integer  NUM_NODES                    = 4, // for example cora dataset the number of vertices is 2733, thus we require 12 bits to index/tag the partial result for a node. This is used for assiging tag bits to the partial result, i.e., tag_out\n  parameter integer LOG_PE_DIM                   =`C_LOG_2(PE_DIM),\n  parameter integer  ADDR_WIDTH                   = `C_LOG_2(SPAD_WIDTH),\n  parameter integer  WGT_INDEX                    = `C_LOG_2(WGT_WIDTH)\n) (\n    //inputs\n    input             clk,\n    input             reset,\n    //input             [ADDR_WIDTH*76-1:0]non_zero_add_bus, // required for each of 16 subvectors fed to each PE in arow\n    //input             [FEAT_WIDTH*SPAD_WIDTH*PE_DIM-1:0]data_bus,//fetaure in the feature spad from the feature bus // Feature vector dimension = 8*64*16 bits = fetaure length = 1024 (each @1B)\n    input             [FEAT_WIDTH*SPAD_WIDTH*ROW_DIM-1:0]data_bus,\n    //input             [WGT_WIDTH*SPAD_WIDTH*PE_DIM-1:0] weight_bus,//weight in the weight spad from the weight bus\n    input             [39:0] non_zero_num_bus, // fixed/variable?\n    //input             [3:0] enable_top, // one enable pin for each PE in the row\n    input             [LOG_PE_DIM*ROW_DIM-1:0] weight_enable_top,// one weight/feature select pin for each PE in the row\n    input             [ROW_DIM-1:0] broad_cast_enable,\n    // top start signal for the merge PEs\n    input             [NUM_NODES*ROW_DIM-1:0] tag_in_bus,\n    input             [ROW_DIM-1:0] acc,done,            \n    //input             \n    //outputs\n    //output reg        [PE_OUT_WIDTH*PE_DIM-1:0] sum_out_bus, //at a time there can be 16 partial sums sent form the 16 merge PE to the output buffer\n    input            [ROW_DIM-1:0]sum_out_rd,\n    output           [ROW_DIM-1:0]data_bus_rd,\n    output           [ROW_DIM-1:0]psum_tag_rd,\n    //output           [NUM_NODES*PE_DIM*ROW_DIM-1:0] tag_out_bus, //one tag assigned for each of the partial sums     \n    output           [PE_OUT_WIDTH*PE_DIM*ROW_DIM-1:0] sum_out_bus, // top level output needs to be three dimensional too?\n    output           [ROW_DIM-1:0] sum_vd // top done signal for the merge PEs\n\n);\n\n// interanl wires\n// 2D data and non zero address\nwire [ROW_DIM-1:0]data_tag_vd;\nassign data_tag_vd=broad_cast_enable;\nwire  [FEAT_WIDTH*SPAD_WIDTH-1:0] data_2d  [0:ROW_DIM-1];\nwire [ADDR_WIDTH*6-1:0]   non_zero_2d [0:ROW_DIM-1];\n\n// 2D  tag comes from the top module and sliced column-wise for a input to the merge PEs (a row of merge PEs)\n//wire  [NUM_NODES-1:0] tag_out_2d [0:ROW_DIM-1];\n// 2D sum out is 2D output of the PE row\n// each of them is sliced column-wise for a output of the Megre PEs (a row of merge PEs)\nwire  [PE_OUT_WIDTH*PE_DIM-1:0] sum_out_2d [0:ROW_DIM-1];\nwire  [2:0]non_zero_num[0:15];\n \nwire  [PE_DIM-1:0] psum_vd[0:ROW_DIM-1];\n\ngenvar i,j;\n\ngenerate\nfor(i=0;i<ROW_DIM;i=i+1)begin\n  if(i<8)begin\n    assign non_zero_num[i] = {1'b0,non_zero_num_bus[i*2+1:i*2]};\n  end else begin\n    assign non_zero_num[i]= non_zero_num_bus[3*i-6:3*i-8];\n  end\nend\n\nendgenerate\ngenerate\nfor(i=0;i<ROW_DIM;i=i+1)begin\n    assign data_2d[i]=data_bus[(i+1)*FEAT_WIDTH*SPAD_WIDTH-1:i*FEAT_WIDTH*SPAD_WIDTH]; // converts from input 3d data bus to 2d \n     // converts from the 3d non zero add bus to 2d \n    //assign tag_out_2d[i]=tag_in_bus[(i+1)*NUM_NODES-1:i*NUM_NODES]; // converts from the 3d non zero add bus to 2d \nend\nendgenerate\n\n// connect the 16 rows here\n//genvar i;\nwire [PE_DIM-1:0] weight_enable_converted[ROW_DIM-1:0];\ngenerate\nfor (i=0;i<ROW_DIM;i=i+1)begin : ROW\n  assign weight_enable_converted[i]=1<<weight_enable_top[LOG_PE_DIM*i+LOG_PE_DIM-1:LOG_PE_DIM*i];\n  if(i<8) begin\n    NZ_GEN_4 nz_unit(\n        .clk(clk),\n        .reset(reset),\n        .data_bus(data_2d[i]),\n        .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*4-1:0])\n        //.data_out(),\n        //.done()\n    );\n    //assign non_zero_2d[i][ADDR_WIDTH*4-1:0]\n    /*\n    PE_ROW_4 #(\n      .FEAT_WIDTH(FEAT_WIDTH),                  \n      .WGT_WIDTH(WGT_WIDTH),             \n      .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n      .SPAD_WIDTH(SPAD_WIDTH),\n      .PE_DIM (PE_DIM),              \n      .NZ_WIDTH(NZ_WIDTH),              \n      .NUM_NODES(NUM_NODES)\n    )PE_ROW(\n      .clk(clk),\n      .reset(reset),\n      .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*4-1:0]), \n      .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n      //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n      .non_zero_num (non_zero_num[i][1:0]),\n      .broad_cast_enable(broad_cast_enable[i]),\n      .weight_enable_top(weight_enable_top[LOG_PE_DIM*i+LOG_PE_DIM-1:LOG_PE_DIM*i]),\n      .acc(acc[i]),\n      .done(done[i]),\n      .psum_rd(psum_rd[i]),\n      \n      .sum_out_bus(sum_out_2d[i]), // need to fix this; this is the port which goes to the merge pe input to eventually to the output\n      .out_vd(psum_vd[i]),\n      .data_bus_rd(data_bus_rd[i])\n    );  \n    */\n    for (j=0;j<PE_DIM;j=j+1)begin:COL4\n        PE_TOP_4 #(\n          .FEAT_WIDTH(FEAT_WIDTH),                  \n          .WGT_WIDTH(WGT_WIDTH),             \n          .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n          .SPAD_WIDTH(SPAD_WIDTH),              \n          .NZ_WIDTH(NZ_WIDTH),              \n          .NUM_NODES(NUM_NODES)\n        )PE_4(\n          .clk(clk),\n          .reset(reset),\n          .addr_bus(non_zero_2d[i][ADDR_WIDTH*4-1:0]), \n          .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n          //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n          .non_zero_num (non_zero_num[i][1:0]),\n          .w_we (weight_enable_converted[i][j]),\n          //.w_index(w_index),\n          .x_we (broad_cast_enable[i]),\n          .acc(acc[i]),\n          .done(done[i]),\n          //.data_rd(pe_rd[i]),\n          .out(sum_out_2d[i][PE_OUT_WIDTH*j+PE_OUT_WIDTH-1:PE_OUT_WIDTH*j]), \n          .out_vd(psum_vd[i][j])\n        );  \n\n    end // COL\n\n\n    end else if(i<12) begin\n    NZ_GEN_5 nz_unit(\n        .clk(clk),\n        .reset(reset),\n        .data_bus(data_2d[i]),\n        .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*5-1:0])\n        //.data_out(),\n        //.done()\n    );\n      //assign non_zero_2d[i][ADDR_WIDTH*5-1:0]=non_zero_add_bus[(i+1)*ADDR_WIDTH*5-8*ADDR_WIDTH-1:i*ADDR_WIDTH*5-8*ADDR_WIDTH];\n      /*PE_ROW_5 #(\n      .FEAT_WIDTH(FEAT_WIDTH),         \n      .WGT_WIDTH(WGT_WIDTH),             \n      .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n      .SPAD_WIDTH(SPAD_WIDTH),\n      .PE_DIM (PE_DIM),              \n      .NZ_WIDTH(NZ_WIDTH),              \n      .NUM_NODES(NUM_NODES)\n    )PE_ROW(\n      .clk(clk),\n      .reset(reset),\n      .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*5-1:0]), \n      .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n      //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n      .non_zero_num (non_zero_num[i]),\n      .broad_cast_enable(broad_cast_enable[i]),\n      .weight_enable_top(weight_enable_top[LOG_PE_DIM*i+LOG_PE_DIM-1:LOG_PE_DIM*i]),\n      .acc(acc[i]),\n      .done(done[i]),\n      .psum_rd(psum_rd[i]),\n      \n      .sum_out_bus(sum_out_2d[i]), \n      .out_vd(psum_vd[i]),\n      .data_bus_rd(data_bus_rd[i])\n    );  */\n    for (j=0;j<PE_DIM;j=j+1)begin:COL5\n    PE_TOP_5 #(\n          .FEAT_WIDTH(FEAT_WIDTH),                  \n          .WGT_WIDTH(WGT_WIDTH),             \n          .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n          .SPAD_WIDTH(SPAD_WIDTH),              \n          .NZ_WIDTH(NZ_WIDTH),              \n          .NUM_NODES(NUM_NODES)\n        )PE_5(\n          .clk(clk),\n          .reset(reset),\n          .addr_bus(non_zero_2d[i][ADDR_WIDTH*5-1:0]), \n          .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n          //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n          .non_zero_num (non_zero_num[i]),\n          .x_we (broad_cast_enable[i]),\n          .w_we (weight_enable_converted[i][j]),\n          //.w_index(w_index),\n          .acc(acc[i]),\n          .done(done[i]),\n          //.data_rd(pe_rd[i]),\n          .out(sum_out_2d[i][PE_OUT_WIDTH*j+PE_OUT_WIDTH-1:PE_OUT_WIDTH*j]), \n          .out_vd(psum_vd[i][j])\n        );\n    end //COL\n    end else begin\n    NZ_GEN_6 nz_unit(\n        .clk(clk),\n        .reset(reset),\n        .data_bus(data_2d[i]),\n        .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*6-1:0])\n        //.data_out(),\n        //.done()\n    );\n      //assign non_zero_2d[i][ADDR_WIDTH*6-1:0]=non_zero_add_bus[(i+1)*ADDR_WIDTH*6-20*ADDR_WIDTH-1:i*ADDR_WIDTH*6-20*ADDR_WIDTH];\n    /*\n    PE_ROW_6 #(\n      .FEAT_WIDTH(FEAT_WIDTH),                  \n      .WGT_WIDTH(WGT_WIDTH),             \n      .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n      .SPAD_WIDTH(SPAD_WIDTH),\n      .PE_DIM (PE_DIM),              \n      .NZ_WIDTH(NZ_WIDTH),              \n      .NUM_NODES(NUM_NODES)\n    )PE_ROW(\n      .clk(clk),\n      .reset(reset),\n      .non_zero_add_bus(non_zero_2d[i][ADDR_WIDTH*6-1:0]), \n      .data_bus(data_2d[i]), // first 16 part goes to the each of the PE in the same column // how to connect the interim data bus //\n      //.weight_in(weight_3d[0]), // we take one column of the weight matrix at a time // easy solution to have to 16 of them\n      .non_zero_num (non_zero_num[i]),\n      .broad_cast_enable(broad_cast_enable[i]),\n      .weight_enable_top(weight_enable_top[LOG_PE_DIM*i+LOG_PE_DIM-1:LOG_PE_DIM*i]),\n      .acc(acc[i]),\n      .done(done[i]),\n      .psum_rd(psum_rd[i]),\n      \n      .sum_out_bus(sum_out_2d[i]) , \n      .out_vd(psum_vd[i]),\n      .data_bus_rd(data_bus_rd[i])\n    );\n    */\n\n     for(j=0;j<PE_DIM;j=j+1)begin:COL6\n      PE_TOP_6 #(\n          .FEAT_WIDTH(FEAT_WIDTH),                  \n          .WGT_WIDTH(WGT_WIDTH),             \n          .PE_OUT_WIDTH(PE_OUT_WIDTH),              \n          .SPAD_WIDTH(SPAD_WIDTH),              \n          .NZ_WIDTH(NZ_WIDTH),              \n          .NUM_NODES(NUM_NODES)\n        )PE_6(\n          .clk(clk),\n          .reset(reset),\n          .addr_bus(non_zero_2d[i][ADDR_WIDTH*6-1:0]), \n          .data_bus(data_2d[i]), \n          .non_zero_num (non_zero_num[i]),\n          .x_we (broad_cast_enable[i]),\n          .w_we (weight_enable_converted[i][j]),\n          .acc(acc[i]),\n          .done(done[i]),\n          .out(sum_out_2d[i][PE_OUT_WIDTH*j+PE_OUT_WIDTH-1:PE_OUT_WIDTH*j]), \n          .out_vd(psum_vd[i][j])\n        );  \n    end // ends COL\n\n    end // ends if\nend //  PE_ROW\nendgenerate\n\n\n// wires for final psum out and tag out of the PE array\n\nwire  [NUM_NODES*PE_DIM-1:0] final_tag_2d_out[0:ROW_DIM-1];\nwire  [PE_OUT_WIDTH*PE_DIM-1:0] final_psum_2d_out[0:ROW_DIM-1];\n//wire  [PE_DIM-1:0] psum_tag_rd[0:ROW_DIM-1];\n\n//wire  [PE_DIM-1:0]m_ena,\n//genvar i;\ngenerate\n  for (i=0;i<PE_DIM;i=i+1)begin : MERGE\n    MERGE_PE_TOP #(\n      //.PSUM_WIDTH(FEAT_WIDTH), \n       .PSUM_WIDTH(PE_OUT_WIDTH),                 \n      .TAG_WIDTH(NUM_NODES),             \n      .PSUM_SPAD_WIDTH(PE_DIM)             \n    )MERGE_PE(\n      .clk(clk),\n      .rst(reset),\n      //.psum_in({ [PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[0],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[1],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[2],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[3],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[4],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[5],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[6],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[7],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[8],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[9],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[10],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[11],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[12],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[13],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[14],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]sum_out_2d[15] }), //have to come from each PE column\n      .psum_in({sum_out_2d[0][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[1][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[2][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[3][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[4][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[5][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[6][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[7][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[8][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[9][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[10][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[11][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[12][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[13][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[14][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i],sum_out_2d[15][PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]}),\n      .psum_vd({psum_vd[0][i],psum_vd[1][i],psum_vd[2][i],psum_vd[3][i],psum_vd[4][i],psum_vd[5][i],psum_vd[6][i],psum_vd[7][i],psum_vd[8][i],psum_vd[9][i],psum_vd[10][i],psum_vd[11][i],psum_vd[12][i],psum_vd[13][i],psum_vd[14][i],psum_vd[15][i]}),\n      //.tag_in ({ [PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[0],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[1],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[2],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[3],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[4],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[5],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[6],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[7],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[8],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[9],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[10],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[11],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[12],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[13],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[14],[PE_OUT_WIDTH*(i+1)-1:PE_OUT_WIDTH*i]tag_out_2d[15] }),  // comes from the top module // can have 16 different tags coming in at worst case // taking 16 bits at a time from each row\n      .tag_in(tag_in_bus),\n      .tag_vd(data_tag_vd[i]),\n      .out_rd(sum_out_rd[i]),\n\n      //.done  (done_top[i]), // connects to the top output signal done when finishes computation\n      .psum_out_r(final_psum_2d_out[i]),\n      //.tag_rec_rd(),\n      .psum_tag_rd(psum_tag_rd[i]),\n      .out_vd(sum_vd[i])\n    ); \nend // MERGE_PE_CONNECTION\nendgenerate\n\n// converts the final psum and tag out from 2d to 3d format\ngenerate\nfor(i=0;i<ROW_DIM;i=i+1)begin //FINAL 2D TO 3D CONVERION\n\t  assign sum_out_bus[(i+1)*PE_OUT_WIDTH*PE_DIM-1:i*PE_OUT_WIDTH*PE_DIM]=final_psum_2d_out[i];\n      //assign tag_out_bus[(i+1)*NUM_NODES*PE_DIM-1:i*NUM_NODES*PE_DIM]=final_tag_2d_out[i]; \nend\nendgenerate\n\nendmodule",
+    "token_count": 1546,
+    "description": "This module implements a configurable accelerator that partitions feature data and non-zero counts across multiple processing element arrays, processes data in parallel using various PE_TOP modules, and merges the computed partial sums with MERGE_PE_TOP for final output."
+}

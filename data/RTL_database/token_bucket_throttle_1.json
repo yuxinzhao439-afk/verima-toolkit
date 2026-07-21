@@ -1,0 +1,18 @@
+{
+  "module_name": "token_bucket_throttle",
+  "ports": [
+    {"name": "clk", "direction": "input", "bit_width": 1},
+    {"name": "rst_n", "direction": "input", "bit_width": 1},
+    {"name": "request_i", "direction": "input", "bit_width": 1},
+    {"name": "refill_i", "direction": "input", "bit_width": 1},
+    {"name": "grant_o", "direction": "output", "bit_width": 1},
+    {"name": "tokens_o", "direction": "output", "bit_width": 4}
+  ],
+  "comments": [
+    "Small token-bucket style request throttle.",
+    "Refill adds one token up to the configured bucket capacity; each granted request consumes one token."
+  ],
+  "verilog_code": "module token_bucket_throttle(\n    input  wire       clk,\n    input  wire       rst_n,\n    input  wire       request_i,\n    input  wire       refill_i,\n    output reg        grant_o,\n    output reg  [3:0] tokens_o\n);\n\nlocalparam [3:0] BUCKET_MAX = 4'd8;\n\nalways @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin\n        tokens_o <= BUCKET_MAX;\n        grant_o <= 1'b0;\n    end else begin\n        grant_o <= 1'b0;\n        if (request_i && tokens_o != 4'd0) begin\n            grant_o <= 1'b1;\n            if (!refill_i) begin\n                tokens_o <= tokens_o - 4'd1;\n            end\n        end else if (refill_i && tokens_o != BUCKET_MAX) begin\n            tokens_o <= tokens_o + 4'd1;\n        end\n    end\nend\n\nendmodule\n",
+  "token_count": 230,
+  "description": "The module implements a compact token-bucket throttle. Requests are granted only when at least one token is available, granted requests consume a token, and refill pulses restore tokens up to the bucket capacity."
+}

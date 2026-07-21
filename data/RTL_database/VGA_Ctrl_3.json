@@ -1,0 +1,117 @@
+{
+    "module_name": "VGA_Ctrl",
+    "ports": [
+        {
+            "name": "les_btn",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "iRed",
+            "direction": "input",
+            "bit_width": 10
+        },
+        {
+            "name": "iGreen",
+            "direction": "input",
+            "bit_width": 10
+        },
+        {
+            "name": "iBlue",
+            "direction": "input",
+            "bit_width": 10
+        },
+        {
+            "name": "oCurrent_X",
+            "direction": "output",
+            "bit_width": 11
+        },
+        {
+            "name": "oCurrent_Y",
+            "direction": "output",
+            "bit_width": 11
+        },
+        {
+            "name": "oVGA_R",
+            "direction": "output",
+            "bit_width": 10
+        },
+        {
+            "name": "oVGA_G",
+            "direction": "output",
+            "bit_width": 10
+        },
+        {
+            "name": "oVGA_B",
+            "direction": "output",
+            "bit_width": 10
+        },
+        {
+            "name": "oVGA_HS",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "oVGA_VS",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "oVGA_SYNC",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "oVGA_BLANK",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "oVGA_CLOCK",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "iCLK",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "iRST_N",
+            "direction": "input",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "Host Side",
+        "VGA Side",
+        "Control Signal",
+        "Host Side",
+        "VGA Side",
+        "Control Signal",
+        "Internal Registers",
+        "//////////////////////////////////////////////////////////",
+        "Horizontal\tParameter",
+        "Vertical Parameter",
+        "//////////////////////////////////////////////////////////",
+        "//////////////////////////////////////////////////////////",
+        "This pin is unused.",
+        "reg [9:0] V_ACT;",
+        "reg [9:0] V_TOTAL;",
+        "Horizontal Generator: Refer to the pixel clock",
+        "V_ACT\t<=\t480 +btn_cnt;",
+        "V_TOTAL\t=\tV_FRONT+V_SYNC+V_BACK+V_ACT;",
+        "if(H_Cont<H_TOTAL)",
+        "Horizontal Sync",
+        "Front porch end",
+        "Sync pulse end",
+        "Vertical Generator: Refer to the horizontal sync",
+        "if(V_Cont<V_TOTAL)",
+        "Vertical Sync",
+        "Front porch end",
+        "Sync pulse end"
+    ],
+    "verilog_code": "module VGA_Ctrl (\t//\tHost Side\n\t\t\t\t\t\tiRed,\n\t\t\t\t\t\tiGreen,\n\t\t\t\t\t\tiBlue,\n\t\t\t\t\t\toCurrent_X,\n\t\t\t\t\t\toCurrent_Y,\n\t\t\t\t\t\t//\tVGA Side\n\t\t\t\t\t\toVGA_R,\n\t\t\t\t\t\toVGA_G,\n\t\t\t\t\t\toVGA_B,\n\t\t\t\t\t\toVGA_HS,\n\t\t\t\t\t\toVGA_VS,\n\t\t\t\t\t\toVGA_SYNC,\n\t\t\t\t\t\toVGA_BLANK,\n\t\t\t\t\t\toVGA_CLOCK,\n\t\t\t\t\t\t//\tControl Signal\n\t\t\t\t\t\tiCLK,\n\t\t\t\t\t\tiRST_N,\n\t\t\t\t\t\n\t\t\t\t\t\tles_btn );\n\ninput wire les_btn;\t\t\t\t\t\t\n//\tHost Side\ninput\t\t[9:0]\tiRed;\ninput\t\t[9:0]\tiGreen;\ninput\t\t[9:0]\tiBlue;\noutput\t\t[10:0]\toCurrent_X;\noutput\t\t[10:0]\toCurrent_Y;\n//\tVGA Side\noutput\t\t[9:0]\toVGA_R;\noutput\t\t[9:0]\toVGA_G;\noutput\t\t[9:0]\toVGA_B;\noutput\treg\t\t\toVGA_HS;\noutput\treg\t\t\toVGA_VS;\noutput\t\t\t\toVGA_SYNC;\noutput\t\t\t\toVGA_BLANK;\noutput\t\t\t\toVGA_CLOCK;\n//\tControl Signal\ninput\t\t\t\tiCLK;\ninput\t\t\t\tiRST_N;\t\n//\tInternal Registers\nreg\t\t\t[10:0]\tH_Cont;\nreg\t\t\t[10:0]\tV_Cont;\n////////////////////////////////////////////////////////////\n\n//\tHorizontal\tParameter\nparameter\tH_FRONT\t=\t16;\nparameter\tH_SYNC\t=\t96;\nparameter\tH_BACK\t=\t48;\nparameter\tH_ACT\t=\t640;\n//\tVertical Parameter\nparameter\tV_FRONT\t=\t10;\nparameter\tV_SYNC\t=\t2;\nparameter\tV_BACK\t=\t33;\nparameter\tV_ACT\t=\t480;\n////////////////////////////////////////////////////////////\nparameter\tH_BLANK\t=\tH_FRONT+H_SYNC+H_BACK;\nparameter\tH_TOTAL\t=\tH_FRONT+H_SYNC+H_BACK+H_ACT;\nparameter\tV_BLANK\t=\tV_FRONT+V_SYNC+V_BACK;\nparameter\tV_TOTAL\t=\tV_FRONT+V_SYNC+V_BACK+V_ACT;\n////////////////////////////////////////////////////////////\nassign\toVGA_SYNC\t=\t1'b1;\t\t\t//\tThis pin is unused.\nassign\toVGA_BLANK\t=\t~((H_Cont<H_BLANK)||(V_Cont<V_BLANK));\nassign\toVGA_CLOCK\t=\t~iCLK;\nassign\toVGA_R\t\t=\t(oCurrent_X > 0) ?\tiRed : 0 ;\nassign\toVGA_G\t\t=\t(oCurrent_X > 0) ?\tiGreen : 0 ;\nassign\toVGA_B\t\t=\t(oCurrent_X > 0) ?\tiBlue : 0 ;\n\nassign\toCurrent_X\t=\t(H_Cont>=H_BLANK)\t?\tH_Cont-H_BLANK\t:\t11'h0\t;\nassign\toCurrent_Y\t=\t(V_Cont>=V_BLANK)\t?\tV_Cont-V_BLANK\t:\t11'h0\t;\n\n//reg [9:0] V_ACT;\n//reg [9:0] V_TOTAL;\n\nreg [7:0] btn_cnt;\n\nalways@(posedge les_btn)\nbegin\n\tbtn_cnt= btn_cnt +8'h1;\nend\n\n//\tHorizontal Generator: Refer to the pixel clock\nalways@(posedge iCLK or negedge iRST_N)\nbegin\n\tif(!iRST_N)\n\tbegin\n\t\tH_Cont\t\t<=\t0;\n\t\toVGA_HS\t\t<=\t1;\n//\t\tV_ACT\t<=\t480 +btn_cnt;\n\t//\tV_TOTAL\t=\tV_FRONT+V_SYNC+V_BACK+V_ACT;\n\tend\n\telse\n\tbegin\n//\t\tif(H_Cont<H_TOTAL)\n\t\tif(H_Cont<H_TOTAL-1)\n\t\tH_Cont\t<=\tH_Cont+1'b1;\n\t\telse\n\t\tH_Cont\t<=\t0;\n\t\t//\tHorizontal Sync\n\t\tif(H_Cont==H_FRONT-1)\t\t\t//\tFront porch end\n\t\toVGA_HS\t<=\t1'b0;\n\t\telse if(H_Cont==H_FRONT+H_SYNC-1)\t//\tSync pulse end\n\t\toVGA_HS\t<=\t1'b1;\n\tend\nend\n\n//\tVertical Generator: Refer to the horizontal sync\nalways@(posedge oVGA_HS or negedge iRST_N)\nbegin\n\tif(!iRST_N)\n\tbegin\n\t\tV_Cont\t\t<=\t0;\n\t\toVGA_VS\t\t<=\t1;\n\tend\n\telse\n\tbegin\n//\t\tif(V_Cont<V_TOTAL)\n\t\tif(V_Cont<V_TOTAL-1)\n\t\t\tV_Cont\t<=\tV_Cont+1'b1;\n\t\telse\n\t\t\tV_Cont\t<=\t0;\n\t\t//\tVertical Sync\n\t\tif(V_Cont==V_FRONT-1)\t\t\t//\tFront porch end\n\t\t\toVGA_VS\t<=\t1'b0;\n\t\tif(V_Cont==V_FRONT+V_SYNC-1)\t//\tSync pulse end\n\t\t\toVGA_VS\t<=\t1'b1;\n\tend\nend\n\n\nendmodule",
+    "token_count": 351,
+    "description": "This module generates VGA timing signals by counting horizontal and vertical timing intervals from an input clock and reset, producing pixel coordinates, sync pulses, and color outputs for driving a VGA display."
+}

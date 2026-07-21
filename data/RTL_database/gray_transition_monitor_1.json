@@ -1,0 +1,18 @@
+{
+  "module_name": "gray_transition_monitor",
+  "ports": [
+    {"name": "clk", "direction": "input", "bit_width": 1},
+    {"name": "rst_n", "direction": "input", "bit_width": 1},
+    {"name": "sample_i", "direction": "input", "bit_width": 1},
+    {"name": "gray_i", "direction": "input", "bit_width": 4},
+    {"name": "last_gray_o", "direction": "output", "bit_width": 4},
+    {"name": "error_o", "direction": "output", "bit_width": 1}
+  ],
+  "comments": [
+    "Checks that sampled Gray-code values change by at most one bit.",
+    "The first sampled value is accepted as the baseline."
+  ],
+  "verilog_code": "module gray_transition_monitor(\n    input  wire       clk,\n    input  wire       rst_n,\n    input  wire       sample_i,\n    input  wire [3:0] gray_i,\n    output reg  [3:0] last_gray_o,\n    output reg        error_o\n);\n\nreg seen_q;\nwire [3:0] delta = gray_i ^ last_gray_o;\nwire multi_bit_change = (delta != 4'b0000) && ((delta & (delta - 4'b0001)) != 4'b0000);\n\nalways @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin\n        seen_q <= 1'b0;\n        last_gray_o <= 4'd0;\n        error_o <= 1'b0;\n    end else if (sample_i) begin\n        if (seen_q && multi_bit_change) begin\n            error_o <= 1'b1;\n        end\n        last_gray_o <= gray_i;\n        seen_q <= 1'b1;\n    end\nend\n\nendmodule\n",
+  "token_count": 236,
+  "description": "The module monitors a sampled 4-bit Gray-code signal. It stores the last sampled value and raises a sticky error flag if a later sample changes more than one bit, which indicates an invalid Gray-code transition."
+}

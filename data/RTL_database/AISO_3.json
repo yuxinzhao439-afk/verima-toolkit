@@ -1,0 +1,32 @@
+{
+    "module_name": "AISO",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "reset",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "reset_sync",
+            "direction": "output",
+            "bit_width": 1
+        }
+    ],
+    "comments": [
+        "Input declarations",
+        "Output declaration",
+        "Wire declarations to interconnect",
+        "Sequential block to instantiate two d-flops",
+        "As soon as reset go to 1, Q goes to 0, and",
+        "get inverted to output a 1",
+        "Assign statement to invert the output to be a 1"
+    ],
+    "verilog_code": "module AISO ( clk , reset , reset_sync ) ;\n\t// Input declarations\n\tinput      clk       , reset;\n\t\n\t// Output declaration\n\toutput   wire  reset_sync;\n\t\n\t// Wire declarations to interconnect\n\treg Q1 , Q2 ;\n\t\n\t// Sequential block to instantiate two d-flops \n\t// As soon as reset go to 1, Q goes to 0, and \n\t// get inverted to output a 1\n\talways @ (posedge clk, posedge reset)\n\t\tif (reset)\n\t\t\t{Q1, Q2} <= 2'b0;\n\t\telse\n\t\t\t{Q1, Q2} <= {1'b1, Q1};\n\t\n\t// Assign statement to invert the output to be a 1\n\tassign reset_sync = ~Q2;\n\nendmodule",
+    "token_count": 85,
+    "description": "The module implements a two-stage synchronizer for an asynchronous reset, producing a one-clock-cycle high pulse on reset_sync by using chained flip-flops and an inversion of the second flip-flop\u2019s output."
+}

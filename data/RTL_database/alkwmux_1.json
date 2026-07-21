@@ -1,0 +1,44 @@
+{
+    "module_name": "alkwmux",
+    "ports": [
+        {
+            "name": "alpctl_wb_aluf_h",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "alpctl_wb_loopf_h",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "alpctl_wb_group_ld",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "alkc_flag_h",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "aluso_flag_h",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "loop_flag_h",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "wbus_out_h",
+            "direction": "output",
+            "bit_width": 2
+        }
+    ],
+    "comments": [],
+    "verilog_code": "module alkwmux(\n\tinput          alpctl_wb_aluf_h,\n\tinput          alpctl_wb_loopf_h,\n\tinput          alpctl_wb_group_ld,\n\tinput          alkc_flag_h,\n\tinput          aluso_flag_h,\n\tinput          loop_flag_h,\n\toutput [31:30] wbus_out_h );\n\n\twire [31:30] wmux_l;\n\twire [31:30] wmux_h = ~wmux_l;\n\t\n\tassign wmux_l[30] = ~(alkc_flag_h  & alpctl_wb_aluf_h  ) &\n\t\t\t\t\t\t~(loop_flag_h  & alpctl_wb_loopf_h );\n\t\t\t\t\t\t\n\tassign wmux_l[31] = ~(aluso_flag_h & alpctl_wb_aluf_h  );\n\t\n\t`TRISTATE_DRV( alpctl_wb_group_ld, 2, wbus_out_h, wmux_h )\n\t\nendmodule",
+    "token_count": 50,
+    "description": "The module inverts selected flag and control signals to produce a two\u2010bit value that is conditionally driven onto a bus via a tri-state driver controlled by the group load signal."
+}

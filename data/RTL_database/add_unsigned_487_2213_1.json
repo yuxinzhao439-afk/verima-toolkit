@@ -1,0 +1,26 @@
+{
+    "module_name": "add_unsigned_487_2213",
+    "ports": [
+        {
+            "name": "A",
+            "direction": "input",
+            "bit_width": 10
+        },
+        {
+            "name": "B",
+            "direction": "input",
+            "bit_width": 10
+        },
+        {
+            "name": "Z",
+            "direction": "output",
+            "bit_width": 11
+        }
+    ],
+    "comments": [
+        "Ge"
+    ],
+    "verilog_code": "module add_unsigned_487_2213(A, B, Z);\n  input [9:0] A, B;\n  output [10:0] Z;\n  wire [9:0] A, B;\n  wire [10:0] Z;\n  wire n_1, n_3, n_5;\n  wire w30919, w30920, w30921, w30922;\n  nand g33134 (Z[9], w30920, w30922);\n  nand g33133 (w30922, w30921, n_5);\n  not g33132 (w30921, A[9]);\n  nand g33131 (w30920, w30919, A[9]);\n  not g33130 (w30919, n_5);\n  and g88 (Z[10], n_5, A[9]);\n  wire w30923, w30924, w30925, w30926;\n  nand g33139 (Z[8], w30924, w30926);\n  nand g33138 (w30926, w30925, n_3);\n  not g33137 (w30925, A[8]);\n  nand g33136 (w30924, w30923, A[8]);\n  not g33135 (w30923, n_3);\n  and g89 (n_5, n_3, A[8]);\n  wire w30927, w30928, w30929, w30930;\n  nand g33144 (Z[7], w30928, w30930);\n  nand g33143 (w30930, w30929, n_1);\n  not g33142 (w30929, A[7]);\n  nand g33141 (w30928, w30927, A[7]);\n  not g33140 (w30927, n_1);\n  and g90 (n_3, n_1, A[7]);\n  wire w30931, w30932, w30933, w30934;\n  nand g33149 (Z[6], w30932, w30934);\n  nand g33148 (w30934, w30933, A[5]);\n  not g33147 (w30933, A[6]);\n  nand g33146 (w30932, w30931, A[6]);\n  not g33145 (w30931, A[5]);\n  and g91 (n_1, A[5], A[6]);\nendmodule",
+    "token_count": 160,
+    "description": "This module implements an unsigned adder by cascading NAND, NOT, and AND gates to propagate carry signals through bits A[5] to A[9] and produce an 11\u2010bit sum output."
+}

@@ -1,0 +1,145 @@
+{
+    "module_name": "aes_encipher_block",
+    "ports": [
+        {
+            "name": "clk",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "reset_n",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "next",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "keylen",
+            "direction": "input",
+            "bit_width": 1
+        },
+        {
+            "name": "round",
+            "direction": "output",
+            "bit_width": 4
+        },
+        {
+            "name": "round_key",
+            "direction": "input",
+            "bit_width": 128
+        },
+        {
+            "name": "sboxw",
+            "direction": "output",
+            "bit_width": 32
+        },
+        {
+            "name": "new_sboxw",
+            "direction": "input",
+            "bit_width": 32
+        },
+        {
+            "name": "block",
+            "direction": "input",
+            "bit_width": 128
+        },
+        {
+            "name": "new_block",
+            "direction": "output",
+            "bit_width": 128
+        },
+        {
+            "name": "ready",
+            "direction": "output",
+            "bit_width": 1
+        },
+        {
+            "name": "op",
+            "direction": "input",
+            "bit_width": 8
+        },
+        {
+            "name": "w",
+            "direction": "input",
+            "bit_width": 32
+        },
+        {
+            "name": "data",
+            "direction": "input",
+            "bit_width": 128
+        },
+        {
+            "name": "rkey",
+            "direction": "input",
+            "bit_width": 128
+        }
+    ],
+    "comments": [
+        "======================================================================",
+        "aes_encipher_block.v",
+        "--------------------",
+        "The AES encipher round. A pure combinational module that implements",
+        "the initial round, main round and final round logic for",
+        "enciper operations.",
+        "======================================================================",
+        "----------------------------------------------------------------",
+        "Internal constant and parameter definitions.",
+        "----------------------------------------------------------------",
+        "----------------------------------------------------------------",
+        "Round functions with sub functions.",
+        "----------------------------------------------------------------",
+        "gm2",
+        "gm3",
+        "mixw",
+        "mixcolumns",
+        "shiftrows",
+        "addroundkey",
+        "----------------------------------------------------------------",
+        "Registers including update variables and write enable.",
+        "----------------------------------------------------------------",
+        "----------------------------------------------------------------",
+        "Wires.",
+        "----------------------------------------------------------------",
+        "----------------------------------------------------------------",
+        "Concurrent connectivity for ports etc.",
+        "----------------------------------------------------------------",
+        "----------------------------------------------------------------",
+        "reg_update",
+        "Update functionality for all registers in the core.",
+        "All registers are positive edge triggered with asynchronous",
+        "active low reset. All registers have write enable.",
+        "----------------------------------------------------------------",
+        "reg_update",
+        "----------------------------------------------------------------",
+        "round_logic",
+        "The logic needed to implement init, main and final rounds.",
+        "----------------------------------------------------------------",
+        "case (sbox_mux_ctrl_reg)",
+        "case (update_type)",
+        "round_logic",
+        "----------------------------------------------------------------",
+        "sword_ctr",
+        "The subbytes word counter with reset and increase logic.",
+        "----------------------------------------------------------------",
+        "sword_ctr",
+        "----------------------------------------------------------------",
+        "round_ctr",
+        "The round counter with reset and increase logic.",
+        "----------------------------------------------------------------",
+        "round_ctr",
+        "----------------------------------------------------------------",
+        "encipher_ctrl",
+        "The FSM that controls the encipher operations.",
+        "----------------------------------------------------------------",
+        "Default assignments.",
+        "Empty. Just here to make the synthesis tool happy.",
+        "case (enc_ctrl_reg)",
+        "encipher_ctrl"
+    ],
+    "verilog_code": "module aes_encipher_block  (\n                          input wire            clk,\n                          input wire            reset_n,\n\n                          input wire            next,\n\n                          input wire            keylen,\n                          output wire [3 : 0]   round,\n                          input wire [127 : 0]  round_key,\n\n                          output wire [31 : 0]  sboxw,\n                          input wire  [31 : 0]  new_sboxw,\n\n                          input wire [127 : 0]  block,\n                          output wire [127 : 0] new_block,\n                          output wire           ready\n                         );\n\n\n\n  //----------------------------------------------------------------\n  // Internal constant and parameter definitions.\n  //----------------------------------------------------------------\n  localparam AES_128_BIT_KEY = 1'h0;\n  localparam AES_256_BIT_KEY = 1'h1;\n\n  localparam AES128_ROUNDS = 4'ha;\n  localparam AES256_ROUNDS = 4'he;\n\n  localparam NO_UPDATE    = 3'h0;\n  localparam INIT_UPDATE  = 3'h1;\n  localparam SBOX_UPDATE  = 3'h2;\n  localparam MAIN_UPDATE  = 3'h3;\n  localparam FINAL_UPDATE = 3'h4;\n\n  localparam CTRL_IDLE  = 3'h0;\n  localparam CTRL_INIT  = 3'h1;\n  localparam CTRL_SBOX  = 3'h2;\n  localparam CTRL_MAIN  = 3'h3;\n  localparam CTRL_FINAL = 3'h4;\n\n\n  //----------------------------------------------------------------\n  // Round functions with sub functions.\n  //----------------------------------------------------------------\n  function [7 : 0] gm2(input [7 : 0] op);\n    begin\n      gm2 = {op[6 : 0], 1'b0} ^ (8'h1b & {8{op[7]}});\n    end\n  endfunction // gm2\n\n  function [7 : 0] gm3(input [7 : 0] op);\n    begin\n      gm3 = gm2(op) ^ op;\n    end\n  endfunction // gm3\n\n  function [31 : 0] mixw(input [31 : 0] w);\n    reg [7 : 0] b0, b1, b2, b3;\n    reg [7 : 0] mb0, mb1, mb2, mb3;\n    begin\n      b0 = w[31 : 24];\n      b1 = w[23 : 16];\n      b2 = w[15 : 08];\n      b3 = w[07 : 00];\n\n      mb0 = gm2(b0) ^ gm3(b1) ^ b2      ^ b3;\n      mb1 = b0      ^ gm2(b1) ^ gm3(b2) ^ b3;\n      mb2 = b0      ^ b1      ^ gm2(b2) ^ gm3(b3);\n      mb3 = gm3(b0) ^ b1      ^ b2      ^ gm2(b3);\n\n      mixw = {mb0, mb1, mb2, mb3};\n    end\n  endfunction // mixw\n\n  function [127 : 0] mixcolumns(input [127 : 0] data);\n    reg [31 : 0] w0, w1, w2, w3;\n    reg [31 : 0] ws0, ws1, ws2, ws3;\n    begin\n      w0 = data[127 : 096];\n      w1 = data[095 : 064];\n      w2 = data[063 : 032];\n      w3 = data[031 : 000];\n\n      ws0 = mixw(w0);\n      ws1 = mixw(w1);\n      ws2 = mixw(w2);\n      ws3 = mixw(w3);\n\n      mixcolumns = {ws0, ws1, ws2, ws3};\n    end\n  endfunction // mixcolumns\n\n  function [127 : 0] shiftrows(input [127 : 0] data);\n    reg [31 : 0] w0, w1, w2, w3;\n    reg [31 : 0] ws0, ws1, ws2, ws3;\n    begin\n      w0 = data[127 : 096];\n      w1 = data[095 : 064];\n      w2 = data[063 : 032];\n      w3 = data[031 : 000];\n\n      ws0 = {w0[31 : 24], w1[23 : 16], w2[15 : 08], w3[07 : 00]};\n      ws1 = {w1[31 : 24], w2[23 : 16], w3[15 : 08], w0[07 : 00]};\n      ws2 = {w2[31 : 24], w3[23 : 16], w0[15 : 08], w1[07 : 00]};\n      ws3 = {w3[31 : 24], w0[23 : 16], w1[15 : 08], w2[07 : 00]};\n\n      shiftrows = {ws0, ws1, ws2, ws3};\n    end\n  endfunction // shiftrows\n\n  function [127 : 0] addroundkey(input [127 : 0] data, input [127 : 0] rkey);\n    begin\n      addroundkey = data ^ rkey;\n    end\n  endfunction // addroundkey\n\n\n  //----------------------------------------------------------------\n  // Registers including update variables and write enable.\n  //----------------------------------------------------------------\n  reg [1 : 0]   sword_ctr_reg;\n  reg [1 : 0]   sword_ctr_new;\n  reg           sword_ctr_we;\n  reg           sword_ctr_inc;\n  reg           sword_ctr_rst;\n\n  reg [3 : 0]   round_ctr_reg;\n  reg [3 : 0]   round_ctr_new;\n  reg           round_ctr_we;\n  reg           round_ctr_rst;\n  reg           round_ctr_inc;\n\n  reg [127 : 0] block_new;\n  reg [31 : 0]  block_w0_reg;\n  reg [31 : 0]  block_w1_reg;\n  reg [31 : 0]  block_w2_reg;\n  reg [31 : 0]  block_w3_reg;\n  reg           block_w0_we;\n  reg           block_w1_we;\n  reg           block_w2_we;\n  reg           block_w3_we;\n\n  reg           ready_reg;\n  reg           ready_new;\n  reg           ready_we;\n\n  reg [2 : 0]   enc_ctrl_reg;\n  reg [2 : 0]   enc_ctrl_new;\n  reg           enc_ctrl_we;\n\n\n  //----------------------------------------------------------------\n  // Wires.\n  //----------------------------------------------------------------\n  reg [2 : 0]  update_type;\n  reg [31 : 0] muxed_sboxw;\n\n\n  //----------------------------------------------------------------\n  // Concurrent connectivity for ports etc.\n  //----------------------------------------------------------------\n  assign round     = round_ctr_reg;\n  assign sboxw     = muxed_sboxw;\n  assign new_block = {block_w0_reg, block_w1_reg, block_w2_reg, block_w3_reg};\n  assign ready     = ready_reg;\n\n\n  //----------------------------------------------------------------\n  // reg_update\n  //\n  // Update functionality for all registers in the core.\n  // All registers are positive edge triggered with asynchronous\n  // active low reset. All registers have write enable.\n  //----------------------------------------------------------------\n  always @ (posedge clk or negedge reset_n)\n    begin: reg_update\n      if (!reset_n)\n        begin\n          block_w0_reg  <= 32'h0;\n          block_w1_reg  <= 32'h0;\n          block_w2_reg  <= 32'h0;\n          block_w3_reg  <= 32'h0;\n          sword_ctr_reg <= 2'h0;\n          round_ctr_reg <= 4'h0;\n          ready_reg     <= 1'b1;\n          enc_ctrl_reg  <= CTRL_IDLE;\n        end\n      else\n        begin\n          if (block_w0_we)\n            block_w0_reg <= block_new[127 : 096];\n\n          if (block_w1_we)\n            block_w1_reg <= block_new[095 : 064];\n\n          if (block_w2_we)\n            block_w2_reg <= block_new[063 : 032];\n\n          if (block_w3_we)\n            block_w3_reg <= block_new[031 : 000];\n\n          if (sword_ctr_we)\n            sword_ctr_reg <= sword_ctr_new;\n\n          if (round_ctr_we)\n            round_ctr_reg <= round_ctr_new;\n\n          if (ready_we)\n            ready_reg <= ready_new;\n\n          if (enc_ctrl_we)\n            enc_ctrl_reg <= enc_ctrl_new;\n        end\n    end // reg_update\n\n\n  //----------------------------------------------------------------\n  // round_logic\n  //\n  // The logic needed to implement init, main and final rounds.\n  //----------------------------------------------------------------\n  always @*\n    begin : round_logic\n      reg [127 : 0] old_block, shiftrows_block, mixcolumns_block;\n      reg [127 : 0] addkey_init_block, addkey_main_block, addkey_final_block;\n\n      block_new   = 128'h0;\n      muxed_sboxw = 32'h0;\n      block_w0_we = 1'b0;\n      block_w1_we = 1'b0;\n      block_w2_we = 1'b0;\n      block_w3_we = 1'b0;\n\n      old_block          = {block_w0_reg, block_w1_reg, block_w2_reg, block_w3_reg};\n      shiftrows_block    = shiftrows(old_block);\n      mixcolumns_block   = mixcolumns(shiftrows_block);\n      addkey_init_block  = addroundkey(block, round_key);\n      addkey_main_block  = addroundkey(mixcolumns_block, round_key);\n      addkey_final_block = addroundkey(shiftrows_block, round_key);\n\n      case (update_type)\n        INIT_UPDATE:\n          begin\n            block_new    = addkey_init_block;\n            block_w0_we  = 1'b1;\n            block_w1_we  = 1'b1;\n            block_w2_we  = 1'b1;\n            block_w3_we  = 1'b1;\n          end\n\n        SBOX_UPDATE:\n          begin\n            block_new = {new_sboxw, new_sboxw, new_sboxw, new_sboxw};\n\n            case (sword_ctr_reg)\n              2'h0:\n                begin\n                  muxed_sboxw = block_w0_reg;\n                  block_w0_we = 1'b1;\n                end\n\n              2'h1:\n                begin\n                  muxed_sboxw = block_w1_reg;\n                  block_w1_we = 1'b1;\n                end\n\n              2'h2:\n                begin\n                  muxed_sboxw = block_w2_reg;\n                  block_w2_we = 1'b1;\n                end\n\n              2'h3:\n                begin\n                  muxed_sboxw = block_w3_reg;\n                  block_w3_we = 1'b1;\n                end\n            endcase // case (sbox_mux_ctrl_reg)\n          end\n\n        MAIN_UPDATE:\n          begin\n            block_new    = addkey_main_block;\n            block_w0_we  = 1'b1;\n            block_w1_we  = 1'b1;\n            block_w2_we  = 1'b1;\n            block_w3_we  = 1'b1;\n          end\n\n        FINAL_UPDATE:\n          begin\n            block_new    = addkey_final_block;\n            block_w0_we  = 1'b1;\n            block_w1_we  = 1'b1;\n            block_w2_we  = 1'b1;\n            block_w3_we  = 1'b1;\n          end\n\n        default:\n          begin\n          end\n      endcase // case (update_type)\n    end // round_logic\n\n\n  //----------------------------------------------------------------\n  // sword_ctr\n  //\n  // The subbytes word counter with reset and increase logic.\n  //----------------------------------------------------------------\n  always @*\n    begin : sword_ctr\n      sword_ctr_new = 2'h0;\n      sword_ctr_we  = 1'b0;\n\n      if (sword_ctr_rst)\n        begin\n          sword_ctr_new = 2'h0;\n          sword_ctr_we  = 1'b1;\n        end\n      else if (sword_ctr_inc)\n        begin\n          sword_ctr_new = sword_ctr_reg + 1'b1;\n          sword_ctr_we  = 1'b1;\n        end\n    end // sword_ctr\n\n\n  //----------------------------------------------------------------\n  // round_ctr\n  //\n  // The round counter with reset and increase logic.\n  //----------------------------------------------------------------\n  always @*\n    begin : round_ctr\n      round_ctr_new = 4'h0;\n      round_ctr_we  = 1'b0;\n\n      if (round_ctr_rst)\n        begin\n          round_ctr_new = 4'h0;\n          round_ctr_we  = 1'b1;\n        end\n      else if (round_ctr_inc)\n        begin\n          round_ctr_new = round_ctr_reg + 1'b1;\n          round_ctr_we  = 1'b1;\n        end\n    end // round_ctr\n\n\n  //----------------------------------------------------------------\n  // encipher_ctrl\n  //\n  // The FSM that controls the encipher operations.\n  //----------------------------------------------------------------\n  always @*\n    begin: encipher_ctrl\n      reg [3 : 0] num_rounds;\n\n      // Default assignments.\n      sword_ctr_inc = 1'b0;\n      sword_ctr_rst = 1'b0;\n      round_ctr_inc = 1'b0;\n      round_ctr_rst = 1'b0;\n      ready_new     = 1'b0;\n      ready_we      = 1'b0;\n      update_type   = NO_UPDATE;\n      enc_ctrl_new  = CTRL_IDLE;\n      enc_ctrl_we   = 1'b0;\n\n      if (keylen == AES_256_BIT_KEY)\n        begin\n          num_rounds = AES256_ROUNDS;\n        end\n      else\n        begin\n          num_rounds = AES128_ROUNDS;\n        end\n\n      case(enc_ctrl_reg)\n        CTRL_IDLE:\n          begin\n            if (next)\n              begin\n                round_ctr_rst = 1'b1;\n                ready_new     = 1'b0;\n                ready_we      = 1'b1;\n                enc_ctrl_new  = CTRL_INIT;\n                enc_ctrl_we   = 1'b1;\n              end\n          end\n\n        CTRL_INIT:\n          begin\n            round_ctr_inc = 1'b1;\n            sword_ctr_rst = 1'b1;\n            update_type   = INIT_UPDATE;\n            enc_ctrl_new  = CTRL_SBOX;\n            enc_ctrl_we   = 1'b1;\n          end\n\n        CTRL_SBOX:\n          begin\n            sword_ctr_inc = 1'b1;\n            update_type   = SBOX_UPDATE;\n            if (sword_ctr_reg == 2'h3)\n              begin\n                enc_ctrl_new  = CTRL_MAIN;\n                enc_ctrl_we   = 1'b1;\n              end\n          end\n\n        CTRL_MAIN:\n          begin\n            sword_ctr_rst = 1'b1;\n            round_ctr_inc = 1'b1;\n            if (round_ctr_reg < num_rounds)\n              begin\n                update_type   = MAIN_UPDATE;\n                enc_ctrl_new  = CTRL_SBOX;\n                enc_ctrl_we   = 1'b1;\n              end\n            else\n              begin\n                update_type  = FINAL_UPDATE;\n                ready_new    = 1'b1;\n                ready_we     = 1'b1;\n                enc_ctrl_new = CTRL_IDLE;\n                enc_ctrl_we  = 1'b1;\n              end\n          end\n\n        default:\n          begin\n            // Empty. Just here to make the synthesis tool happy.\n          end\n      endcase // case (enc_ctrl_reg)\n    end // encipher_ctrl\n\nendmodule",
+    "token_count": 1025,
+    "description": "The module implements an AES block enciphering core that processes a 128-bit data block by applying AES transformation functions (SubBytes, ShiftRows, MixColumns, and AddRoundKey) through a finite state machine."
+}

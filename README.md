@@ -1,4 +1,4 @@
-# MeM RTL Toolkit
+# VeriMA RTL Toolkit
 
 This repository contains the ready-to-use RTL generation toolkit used in the
 paper experiments. It combines LLM-based RTL generation, local RTL retrieval,

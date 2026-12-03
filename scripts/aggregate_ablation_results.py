@@ -28,7 +28,22 @@ RTLLM2_TASKS = [
 ]
 
 RUN_TS_RE = re.compile(r"run_(\d{4}_\d{6})_")
-RESULT_KEYS = ("syntax_success", "func_success", "wave_debug_iter")
+RESULT_KEYS = (
+    "syntax_success",
+    "func_success",
+    "debug_syntax_success",
+    "debug_func_success",
+    "entered_wave_debug",
+    "recovered_by_wave_debug",
+    "outer_attempts",
+    "wave_debug_iter",
+    "last_wave_debug_iter",
+    "total_wave_debug_iter",
+    "num_wave_debug_calls",
+    "debug_mismatch_count",
+    "final_mismatch_count",
+    "final_scoring_status",
+)
 TOKEN_KEYS = ("prompt_tokens", "completion_tokens", "total_tokens")
 
 
@@ -133,9 +148,9 @@ def aggregate(exp_name: str) -> dict:
 
         rows.append({
             "design_name": task,
-            "syntax_success": res["syntax_success"] if res else "",
-            "func_success": res["func_success"] if res else "",
-            "wave_debug_iter": res["wave_debug_iter"] if res else "",
+            **({key: res.get(key, "") for key in RESULT_KEYS} if res else {
+                key: "" for key in RESULT_KEYS
+            }),
             "prompt_tokens": tok["prompt_tokens"] if tok else "",
             "completion_tokens": tok["completion_tokens"] if tok else "",
             "total_tokens": tok["total_tokens"] if tok else "",
@@ -143,7 +158,7 @@ def aggregate(exp_name: str) -> dict:
 
     out_path = exp_dir / f"{exp_name}.csv"
     fieldnames = [
-        "design_name", "syntax_success", "func_success", "wave_debug_iter",
+        "design_name", *RESULT_KEYS,
         "prompt_tokens", "completion_tokens", "total_tokens",
     ]
     with out_path.open("w", newline="", encoding="utf-8") as f:
@@ -164,6 +179,16 @@ def aggregate(exp_name: str) -> dict:
         "sum_prompt": sum_prompt,
         "sum_completion": sum_completion,
         "sum_total": sum_total,
+        "wave_entries": sum(
+            int(results[t].get("entered_wave_debug") or 0)
+            for t in RTLLM2_TASKS
+            if t in results
+        ),
+        "recoveries": sum(
+            int(results[t].get("recovered_by_wave_debug") or 0)
+            for t in RTLLM2_TASKS
+            if t in results
+        ),
         "checkpoint_files": len(list(exp_dir.glob("run_*_checkpoint.json"))),
         "token_files": len(list(exp_dir.glob("token_calls_*.jsonl"))),
     }
@@ -182,6 +207,10 @@ def main() -> None:
         print(
             f"Total tokens — prompt: {report['sum_prompt']:,}, "
             f"completion: {report['sum_completion']:,}, total: {report['sum_total']:,}"
+        )
+        print(
+            f"Wave-debug entries: {report['wave_entries']}; "
+            f"recoveries: {report['recoveries']}"
         )
         out = report["out_path"]
         lines = out.read_text(encoding="utf-8").splitlines()

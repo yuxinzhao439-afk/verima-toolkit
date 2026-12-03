@@ -41,6 +41,8 @@ python run_harness.py --benchmark RTLLM2 --run_id wave_single_agent --wave-debug
 python run_harness.py --benchmark realbench_module --accept-policy best --candidate-compatibility strict
 python run_harness.py --benchmark RTLLM2 --task_order reverse
 python run_harness.py --benchmark RTLLM2 --task_order random --task_seed 0
+python run_harness.py --benchmark RTLLM2 --sampling-seed 1 --no-semantic-evidence
+python run_harness.py --benchmark RTLLM2 --sampling-seed 2 --no-wave-memory
 ```
 
 RealBench module tasks use the original `problems` specifications with Markdown
@@ -58,10 +60,9 @@ candidate must define the requested top module with balanced
 `module`/`endmodule` declarations; otherwise the harness falls back to the
 current generation answer. Use `--candidate-compatibility off` for ablation.
 
-RealBench module tasks also default to `--realbench-contract strict`. The
-harness extracts include files, preprocessor macros, and provided submodule
-parameter/port contracts from each task's verification directory. Use
-`--realbench-contract off` for ablation.
+RealBench module tasks default to `--realbench-contract off`. Set
+`--realbench-contract strict` to include the extracted interface and build
+contract in the model context.
 
 After the first syntax-passing candidate, `--repair-base-policy best_syntax`
 reuses that best candidate for later refinement and wave debugging. Large
@@ -78,6 +79,11 @@ Each run writes:
 - generated RTL under `<model>/<run_id>/`
 - summary CSV under `result/<run_id>.csv`
 - checkpoint under `result/<run_id>_checkpoint.json`
+- complete run configuration under `result/<run_id>_run_config.json`
 - token CSV under `result/<run_id>_token_usage.csv`
 - structured traces under `result/harness_traces/<run_id>/<task>/`
+
+For RTLLM2, iterative evaluations use `data/RTLLM_V2_WAVE`; the selected final
+RTL is scored independently with `data/RTLLM_v2`. See
+`docs/ablation_controls.md` for all paper controls.
 

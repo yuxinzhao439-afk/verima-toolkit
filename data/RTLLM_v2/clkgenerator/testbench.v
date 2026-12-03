@@ -1,7 +1,7 @@
 module clkgenerator_tb;
 
     reg clk_tb; // Clock signal from the testbench
-    reg res = 1'b0;
+    reg res = 1'b1;
     integer error = 0;
     // Instantiate the clkgenerator module
     clkgenerator clkgenerator_inst (

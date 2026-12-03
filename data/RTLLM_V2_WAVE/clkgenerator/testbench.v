@@ -1,7 +1,7 @@
 module clkgenerator_tb;
 
     reg clk_tb; // Clock signal from the testbench
-    reg res = 1'b0;
+    reg res = 1'b1;
     integer error = 0;
     // Instantiate the clkgenerator module
     clkgenerator dut (
@@ -51,8 +51,8 @@ integer wave_errortime_clk = 0;
 wire tb_match = (clk_ref === clk_dut);
 wire tb_mismatch = ~tb_match;
 
-always @(negedge clk_tb) begin
-    
+always @(clk_ref) begin
+    #1;
     wave_samples = wave_samples + 1;
     if (tb_mismatch) begin
         if (wave_mismatches == 0) wave_errortime = $time;

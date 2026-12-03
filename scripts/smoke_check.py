@@ -106,12 +106,25 @@ def check_data(smoke: Smoke) -> None:
         (ROOT / "run_harness.py", "entrypoint"),
         (ROOT / "rtl_vector_database.json", "RTL vector database"),
         (ROOT / "data" / "RTL_database", "RTL source database"),
-        (ROOT / "data" / "RTLLM_v2", "RTLLM_v2 benchmark"),
-        (ROOT / "data" / "RTLLM_V2_WAVE", "RTLLM_V2_WAVE auxiliary dataset"),
+        (ROOT / "data" / "RTLLM_v2", "RTLLM_v2 final-scoring dataset"),
+        (ROOT / "data" / "RTLLM_V2_WAVE", "RTLLM_V2_WAVE debugging dataset"),
         (ROOT / "data" / "verilog_Eval_v2" / "dataset_dumpall", "VerilogEval2 dataset"),
     ]
     for path, label in required_paths:
         smoke.require_path(path, label)
+
+    scoring_root = ROOT / "data" / "RTLLM_v2"
+    wave_root = ROOT / "data" / "RTLLM_V2_WAVE"
+    if scoring_root.exists() and wave_root.exists():
+        scoring_tasks = {path.name for path in scoring_root.iterdir() if path.is_dir()}
+        wave_tasks = {path.name for path in wave_root.iterdir() if path.is_dir()}
+        if len(scoring_tasks) == 50 and scoring_tasks == wave_tasks:
+            smoke.ok("RTLLM2 scoring and WAVE datasets contain the same 50 tasks")
+        else:
+            smoke.fail(
+                "RTLLM2 dataset mismatch: "
+                f"scoring={len(scoring_tasks)}, wave={len(wave_tasks)}"
+            )
 
     db_path = ROOT / "rtl_vector_database.json"
     if db_path.exists():
@@ -141,6 +154,10 @@ def check_entrypoints(smoke: Smoke) -> None:
             smoke.ok(f"RTLLM2 task loader works: first task is {tasks[0]}")
         else:
             smoke.fail("RTLLM2 task loader returned no tasks")
+        if HarnessConfig().realbench_contract == "off":
+            smoke.ok("RealBench defaults to contract-off")
+        else:
+            smoke.fail("RealBench default must be contract-off")
     except Exception as exc:  # noqa: BLE001
         smoke.fail(f"Entrypoint import/task loading failed: {type(exc).__name__}: {exc}")
 

@@ -22,19 +22,34 @@ module fixed_point_adder_tb;
 
     initial begin    
         for (integer i = 0; i < 100; i = i + 1) begin
-            a = $random % (1 << N);
-            b = $random % (1 << N);
+            a = $urandom;
+            b = $urandom;
 
             #10;
 
-            if ((a[N-1] == b[N-1]) || (a[N-1] == 0 && b[N-1] == 1 && a[N-2:0] >= b[N-2:0]) || (a[N-1] == 1 && b[N-1] == 0 && a[N-2:0] < b[N-2:0])) begin
-                expected_result = a + b;
+            if (a[N-1] == b[N-1]) begin
+                expected_result[N-2:0] = a[N-2:0] + b[N-2:0];
+                expected_result[N-1] = a[N-1];
             end
-            else if (a[N-1] == 0 && b[N-1] == 1 && a[N-2:0] < b[N-2:0]) begin
-                expected_result = b - a;
+            else if (a[N-1] == 0) begin
+                if (a[N-2:0] > b[N-2:0]) begin
+                    expected_result[N-2:0] = a[N-2:0] - b[N-2:0];
+                    expected_result[N-1] = 0;
+                end
+                else begin
+                    expected_result[N-2:0] = b[N-2:0] - a[N-2:0];
+                    expected_result[N-1] = (expected_result[N-2:0] == 0) ? 0 : 1;
+                end
             end
             else begin
-                expected_result = a - b;
+                if (a[N-2:0] > b[N-2:0]) begin
+                    expected_result[N-2:0] = a[N-2:0] - b[N-2:0];
+                    expected_result[N-1] = (expected_result[N-2:0] == 0) ? 0 : 1;
+                end
+                else begin
+                    expected_result[N-2:0] = b[N-2:0] - a[N-2:0];
+                    expected_result[N-1] = 0;
+                end
             end
 
             if (c !== expected_result) begin

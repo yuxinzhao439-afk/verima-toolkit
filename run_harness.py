@@ -23,6 +23,10 @@ def main() -> None:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("--model", default="deepseek-v4-flash")
+    parser.add_argument("--sampling-seed", type=int, default=1)
+    parser.add_argument("--temperature", type=float, default=1.0)
+    parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--max-tokens", type=int, default=32768)
     parser.add_argument(
         "--benchmark",
         default="RTLLM2",
@@ -72,6 +76,31 @@ def main() -> None:
     parser.add_argument("--no_reflection", action="store_true")
     parser.add_argument("--no_insight", action="store_true")
     parser.add_argument(
+        "--no-semantic-evidence",
+        action="store_true",
+        help="keep the two wave agents but withhold structured diagnosis evidence from the repair agent",
+    )
+    parser.add_argument(
+        "--no-wave-memory",
+        action="store_true",
+        help="disable cross-iteration and cross-call wave-debug history",
+    )
+    parser.add_argument(
+        "--no-all-memory",
+        action="store_true",
+        help="disable insight, reflection, and loop-local wave memory together",
+    )
+    parser.add_argument(
+        "--no-all-knowledge",
+        action="store_true",
+        help="disable retrieval, candidate selection, and waveform online research together",
+    )
+    parser.add_argument(
+        "--no-online-research",
+        action="store_true",
+        help="disable online research inside waveform root-cause analysis",
+    )
+    parser.add_argument(
         "--accept-policy",
         default="best",
         choices=["best", "last"],
@@ -85,7 +114,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--realbench-contract",
-        default="strict",
+        default="off",
         choices=["strict", "off"],
         help="inject task-local verification include, macro, parameter, and port contracts",
     )
@@ -107,6 +136,10 @@ def main() -> None:
     controller = HarnessController(
         HarnessConfig(
             model=args.model,
+            sampling_seed=args.sampling_seed,
+            temperature=args.temperature,
+            top_p=args.top_p,
+            max_tokens=args.max_tokens,
             benchmark=args.benchmark,
             design_names=design_names,
             data_dir=Path(args.data_dir),
@@ -120,12 +153,21 @@ def main() -> None:
             max_wave_iterations=args.max_wave_iterations,
             max_wave_calls_per_signature=args.max_wave_calls_per_signature,
             wave_debug_mode=args.wave_debug_mode,
-            enable_knowledge=not args.no_knowledge,
-            enable_candidate_select=not args.no_candidate_select,
+            enable_knowledge=not (args.no_knowledge or args.no_all_knowledge),
+            enable_candidate_select=not (
+                args.no_candidate_select or args.no_all_knowledge
+            ),
             enable_refine=not args.no_refine,
             enable_wave_debug=not args.no_wave_debug,
-            enable_reflection=not args.no_reflection,
-            enable_insight=not args.no_insight,
+            enable_reflection=not (args.no_reflection or args.no_all_memory),
+            enable_insight=not (args.no_insight or args.no_all_memory),
+            enable_semantic_evidence=not args.no_semantic_evidence,
+            enable_wave_memory=not (
+                args.no_wave_memory or args.no_all_memory
+            ),
+            enable_wave_research=not (
+                args.no_online_research or args.no_all_knowledge
+            ),
             accept_policy=args.accept_policy,
             candidate_compatibility=args.candidate_compatibility,
             realbench_contract=args.realbench_contract,

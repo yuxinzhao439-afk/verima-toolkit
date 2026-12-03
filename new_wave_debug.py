@@ -1128,7 +1128,7 @@ def _eval_candidate(
     if benchmark == "verilogEval":
         return evalTask.evalTaskVerilogeval(design, result_code_path, code)
     if benchmark == "RTLLM2":
-        return evalTask.evalTaskRtllm2(design, result_code_path, code)
+        return evalTask.evalTaskRtllm2Wave(design, result_code_path, code)
     if benchmark == "RTLLM":
         return evalTask.evalTaskRtllm(design, result_code_path, code)
     if benchmark == "realbench_module":
@@ -1149,6 +1149,9 @@ def wave_debugging(
     max_iteration: int = 10,
     fixed_context: str = "",
     previous_debug_history: list[dict[str, Any]] | None = None,
+    use_semantic_evidence: bool = True,
+    use_wave_memory: bool = True,
+    use_online_research: bool = True,
 ) -> tuple[str, int, int, list[dict[str, Any]]]:
     """Debug a functional mismatch with two specialized LLM agents.
 
@@ -1159,7 +1162,7 @@ def wave_debugging(
 
     iteration = 0
     debug_history: list[dict[str, Any]] = []
-    prior_history = list(previous_debug_history or [])
+    prior_history = list(previous_debug_history or []) if use_wave_memory else []
     rejected_hypotheses: list[dict[str, str]] = [
         item["hypothesis"]
         for item in prior_history
@@ -1214,8 +1217,8 @@ def wave_debugging(
                 current_code=current_code,
                 current_func_log=current_func_log,
                 current_wave_message=current_wave_message,
-                rejected_hypotheses=rejected_hypotheses,
-                feedback=repair_feedback,
+                rejected_hypotheses=(rejected_hypotheses if use_wave_memory else []),
+                feedback=(repair_feedback if use_wave_memory else ""),
                 fixed_context=fixed_context,
             )
             print(root_prompt)
@@ -1223,13 +1226,15 @@ def wave_debugging(
             print("Root-cause agent result:")
             print(root_answer)
             current_hypothesis = _extract_root_cause(root_answer)
-            if force_search_next or _hypothesis_needs_search(current_hypothesis):
+            if use_online_research and (
+                force_search_next or _hypothesis_needs_search(current_hypothesis)
+            ):
                 current_hypothesis, knowledge = _search_and_rerank_hypothesis(
                     hypothesis=current_hypothesis,
                     current_func_log=current_func_log,
                     current_wave_message=current_wave_message,
-                    rejected_hypotheses=rejected_hypotheses,
-                    feedback=repair_feedback,
+                    rejected_hypotheses=(rejected_hypotheses if use_wave_memory else []),
+                    feedback=(repair_feedback if use_wave_memory else ""),
                     mymodel=mymodel,
                 )
                 retrieved_knowledge.append(knowledge)
@@ -1241,13 +1246,22 @@ def wave_debugging(
         baseline_wave_message = current_wave_message
         baseline_vcd_path = current_vcd_path
 
+        repair_hypothesis = current_hypothesis
+        if not use_semantic_evidence:
+            repair_hypothesis = {
+                "hypothesis_key": "withheld_for_ablation",
+                "root_cause": "Structured diagnosis withheld for this ablation.",
+                "affected_signals": "Infer from the raw mismatch log and waveform.",
+                "expected_repair_direction": "Infer from the raw evidence.",
+                "semantic_phenomenon": "Structured semantic evidence unavailable.",
+            }
         repair_prompt = _build_repair_prompt(
             spec=spec,
             current_code=current_code,
             current_func_log=current_func_log,
             current_wave_message=current_wave_message,
-            hypothesis=current_hypothesis,
-            feedback=repair_feedback,
+            hypothesis=repair_hypothesis,
+            feedback=(repair_feedback if use_wave_memory else ""),
             retrieved_knowledge=retrieved_knowledge,
             fixed_context=fixed_context,
         )
@@ -1460,12 +1474,17 @@ def wave_debugging_single_agent(
     max_iteration: int = 10,
     fixed_context: str = "",
     previous_debug_history: list[dict[str, Any]] | None = None,
+    use_semantic_evidence: bool = True,
+    use_wave_memory: bool = True,
+    use_online_research: bool = True,
 ) -> tuple[str, int, int, list[dict[str, Any]]]:
     """Single-agent wave-debug ablation based on the wave tool 2.2 prompt style."""
 
     iteration = 0
     debug_history: list[dict[str, Any]] = []
-    prior_history = list(previous_debug_history or [])
+    del use_semantic_evidence  # This ablation applies only to the two-agent path.
+    del use_online_research  # Single-agent mode has no separate research stage.
+    prior_history = list(previous_debug_history or []) if use_wave_memory else []
 
     current_code = code
     current_func_log = func_log
@@ -1486,7 +1505,7 @@ def wave_debugging_single_agent(
             current_code=current_code,
             current_func_log=current_func_log,
             current_wave_message=current_wave_message,
-            history=prior_history + debug_history,
+            history=(prior_history + debug_history) if use_wave_memory else [],
             fixed_context=fixed_context,
         )
         print(prompt)

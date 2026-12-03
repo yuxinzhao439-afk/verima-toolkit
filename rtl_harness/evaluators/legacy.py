@@ -58,16 +58,30 @@ class RTLLMEvaluator(Evaluator):
 class IverilogVvpEvaluator(Evaluator):
     backend = "iverilog_vvp"
 
-    def __init__(self, legacy_benchmark: str):
+    def __init__(
+        self,
+        legacy_benchmark: str,
+        benchmark_dir: Path | None = None,
+        *,
+        include_reference: bool = True,
+    ):
         self.legacy_benchmark = legacy_benchmark
+        self.benchmark_dir = Path(benchmark_dir) if benchmark_dir is not None else None
+        self.include_reference = include_reference
 
     def evaluate(self, task: HarnessTask, code_path: Path, code: str) -> EvaluationResult:
+        kwargs = {
+            "skip_interface_check": True,
+            "include_reference": self.include_reference,
+        }
+        if self.benchmark_dir is not None:
+            kwargs["benchmark_dir"] = self.benchmark_dir
         res = run_one_by_task_id(
             self.legacy_benchmark,
             task.task_id,
             str(code_path),
             code,
-            skip_interface_check=True,
+            **kwargs,
         )
         return EvaluationResult(
             task_id=task.task_id,
@@ -85,6 +99,8 @@ class IverilogVvpEvaluator(Evaluator):
                 "compile_rc": res.compile_rc,
                 "sim_rc": res.sim_rc,
                 "dut_path": res.dut_path,
+                "benchmark_dir": str(self.benchmark_dir or ""),
+                "include_reference": self.include_reference,
             },
         )
 

@@ -1,9 +1,8 @@
-# MeM RTL Toolkit
+# VeriMA RTL Toolkit
 
-This repository contains the ready-to-use RTL generation toolkit used in the
-paper experiments. It combines LLM-based RTL generation, local RTL retrieval,
-Icarus Verilog evaluation, waveform-guided debugging, reflection, and trace
-logging.
+This repository provides the RTL generation toolkit used in the VeriMA
+experiments. It combines LLM-based RTL generation, local RTL retrieval, Icarus
+Verilog evaluation, waveform-guided debugging, reflection, and trace logging.
 
 ## Installation
 
@@ -62,9 +61,8 @@ The RTLLM_v2, RTLLM_V2_WAVE, and VerilogEval2 flows also use Icarus Verilog.
 Verilator, WSL, and Cygwin are not required for these standard flows. The
 legacy RTLLM_v1 dataset is not bundled or exposed as a public toolkit entry.
 
-RealBench is included as a module-level toolkit use case rather than as the
-main benchmark result. If you run `realbench_module`, install the original
-RealBench toolchain separately:
+The toolkit supports module-level RealBench tasks through the
+`realbench_module` flow. Install the original RealBench toolchain separately:
 
 - `make`
 - `bash` or Cygwin bash on Windows
@@ -77,8 +75,11 @@ to size, licensing, and platform-specific installation requirements. On
 Windows, install Cygwin/Verilator separately and set `CYGWIN_BASH` if `bash` is
 not already available on `PATH`.
 
-The RealBench module use case uses the original `problems` specifications with
-Markdown image links removed before prompting.
+The RealBench module flow uses the original `problems` specifications with
+Markdown image links removed before prompting. By default,
+`--realbench-contract off` supplies the textual specification without an
+extracted verification contract. Verification assets are used by the
+evaluator.
 
 The repository is validated for the Windows workflow used in the paper. Linux
 or macOS should work for the Icarus-based flows when `iverilog` and `vvp` are
@@ -112,6 +113,11 @@ python run_harness.py --benchmark verilogEval --design_name "'zero'"
 python run_harness.py --benchmark realbench_module --realbench_group aes --max_tasks 1
 python run_harness.py --benchmark RTLLM2 --max_tasks 1 --no_knowledge --no_candidate_select
 python run_harness.py --benchmark RTLLM2 --run_id wave_single_agent --wave-debug-mode single
+python run_harness.py --benchmark RTLLM2 --sampling-seed 1 --temperature 1.0 --top-p 1.0 --max-tokens 32768
+python run_harness.py --benchmark RTLLM2 --no-semantic-evidence
+python run_harness.py --benchmark RTLLM2 --no-wave-memory
+python run_harness.py --benchmark RTLLM2 --no-all-memory
+python run_harness.py --benchmark RTLLM2 --no-all-knowledge
 ```
 
 For task-order sensitivity experiments:
@@ -122,8 +128,19 @@ python run_harness.py --benchmark RTLLM2 --task_order reverse
 python run_harness.py --benchmark RTLLM2 --task_order random --task_seed 0
 ```
 
-Each run writes generated RTL, CSV summaries, checkpoints, token usage, and
-structured traces under `result/` and model-specific output directories.
+Each run writes generated RTL, an explicit `*_run_config.json`, expanded CSV
+metrics, checkpoints, per-call token usage, and structured traces under
+`result/` and model-specific output directories. The sampling seed is sent to
+the provider; `--task_seed` controls only randomized task order.
+
+See `docs/ablation_controls.md` for the exact mapping from paper ablations to
+CLI switches.
+
+To score generated RTL outputs with the common RTLLM2 final evaluator:
+
+```bash
+python scripts/score_rtllm2_outputs.py path/to/generated_rtl --output result/baseline_rtllm2.csv
+```
 
 ## Knowledge Retrieval
 
@@ -159,7 +176,13 @@ RTL database does not overlap with the included benchmarks by task id, module
 name, or exact reference code:
 
 ```bash
-python scripts/audit_rtl_database_overlap.py
+python scripts/audit_rtl_database_overlap.py --fail-on-overlap
+```
+
+To verify that both RTLLM2 harnesses accept all 50 golden designs:
+
+```bash
+python scripts/validate_rtllm2_golden.py --all
 ```
 
 To regenerate missing database embeddings after editing `data/RTL_database`,
@@ -173,11 +196,31 @@ python scripts/augment_rtl_vector_database.py --write
 
 This toolkit is released under the MIT License. See `LICENSE` for details.
 
+## Citation
+
+If you find this work useful, please cite our paper:
+
+```bibtex
+@inproceedings{zhao2027verima,
+  author    = {Yuxin Zhao and Zhiqin Zhang and Ni Zhang and Jinhai Hu and Zhuoyi Lin and Zhiguang Cao},
+  title     = {{VeriMA}: Memory-Enhanced {LLM} Agents for Verilog Code Generation},
+  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1},
+  series    = {KDD '27},
+  year      = {2027},
+  month     = aug,
+  numpages  = {11},
+  publisher = {Association for Computing Machinery},
+  address   = {New York, NY, USA},
+  location  = {San Jose, CA, USA},
+  doi       = {10.1145/3862868.3871687},
+  url       = {https://doi.org/10.1145/3862868.3871687}
+}
+```
+
 ## Benchmark Policy
 
-`RTLLM_v2` is the primary benchmark. `RTLLM_V2_WAVE` is included as an
-auxiliary reference-based debugging/adjudication dataset rather than a pure copy
-of the original RTLLM_v2 self-checking tests. See
-`docs/benchmark_evaluation_policy.md` for the exact policy and known
-testbench-side issues. See `docs/release_manifest.md` for the release contents
-and intentionally excluded local assets.
+`RTLLM_V2_WAVE` drives iterative waveform debugging. The final RTL selected by
+every method is independently scored with the corrected `RTLLM_v2` harness;
+reported syntax and functional pass rates use this final evaluation. See
+`docs/benchmark_evaluation_policy.md` for the eight corrected tasks and
+evaluation protocol, and `docs/release_manifest.md` for release contents.

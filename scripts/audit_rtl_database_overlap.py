@@ -31,7 +31,7 @@ def module_names(code: str) -> set[str]:
 def benchmark_tasks_and_references(root: Path) -> tuple[set[str], list[Path]]:
     tasks: set[str] = set()
     refs: list[Path] = []
-    for rel in ["data/RTLLM", "data/RTLLM_v2", "data/RTLLM_V2_WAVE"]:
+    for rel in ["data/RTLLM_v2", "data/RTLLM_V2_WAVE"]:
         base = root / rel
         if not base.exists():
             continue
@@ -90,13 +90,22 @@ def audit(root: Path) -> dict[str, object]:
         if code_hash in ref_hashes:
             exact_code_matches.append({"id": record_id, "file": ref_hashes[code_hash]})
 
+    id_overlaps = sorted(set(id_overlaps))
+    module_overlaps = sorted(module_overlaps, key=lambda item: str(item["id"]))
+    exact_code_matches = sorted(
+        exact_code_matches,
+        key=lambda item: (item["id"], item["file"]),
+    )
+    passed = not id_overlaps and not module_overlaps and not exact_code_matches
     return {
+        "criteria": ["task_id", "module_name", "exact_normalized_rtl"],
         "record_count": len(records),
         "benchmark_task_count": len(bench_tasks),
         "benchmark_reference_file_count": len(ref_files),
         "id_overlaps": id_overlaps,
         "module_overlaps": module_overlaps,
         "exact_code_matches": exact_code_matches,
+        "passed": passed,
     }
 
 
@@ -125,13 +134,21 @@ def prune_risky(root: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--prune-risky", action="store_true")
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--fail-on-overlap", action="store_true")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
     if args.prune_risky:
         prune_risky(root)
     report = audit(root)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    rendered = json.dumps(report, ensure_ascii=False, indent=2)
+    print(rendered)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered + "\n", encoding="utf-8")
+    if args.fail_on_overlap and not report["passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

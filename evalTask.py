@@ -1,5 +1,6 @@
 import os
 import time
+from pathlib import Path
 from threading import Thread
 from eval_Verilog_eval_v2 import run_one_by_task_id
 from eval_RTLLM import check_syntax, check_correctness
@@ -44,10 +45,37 @@ def evalTaskVerilogeval(design, result_code_path, code):
     print(res)
     return int(res.syntax_pass), int(res.functional_pass), res.compile_log, res.sim_log
 
-def evalTaskRtllm2(design, result_code_path, code):
+def evalTaskRtllm2Wave(design, result_code_path, code):
     print('start simulation')
-    res = run_one_by_task_id('RTLLM',design, result_code_path, code, skip_interface_check=True)
+    res = run_one_by_task_id(
+        'RTLLM',
+        design,
+        result_code_path,
+        code,
+        benchmark_dir=Path('data') / 'RTLLM_V2_WAVE',
+        skip_interface_check=True,
+        include_reference=True,
+    )
     print(res)
+    return int(res.syntax_pass), int(res.functional_pass), res.compile_log, res.sim_log
+
+
+def evalTaskRtllm2(design, result_code_path, code):
+    """Backward-compatible alias for iterative waveform evaluation."""
+
+    return evalTaskRtllm2Wave(design, result_code_path, code)
+
+
+def evalTaskRtllm2Final(design, result_code_path, code):
+    res = run_one_by_task_id(
+        'RTLLM',
+        design,
+        result_code_path,
+        code,
+        benchmark_dir=Path('data') / 'RTLLM_v2',
+        skip_interface_check=True,
+        include_reference=False,
+    )
     return int(res.syntax_pass), int(res.functional_pass), res.compile_log, res.sim_log
 
 def evalTaskRealbenchModule(design, result_code_path, code):

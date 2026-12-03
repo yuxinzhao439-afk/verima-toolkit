@@ -7,7 +7,7 @@ module freq_divbyeven_tb;
     wire clk_div;
  
     // Instantiate the Unit Under Test (UUT)
-    freq_divbyeven dut (
+    freq_diveven dut (
         .clk(clk), 
         .rst_n(rst_n), 
         .clk_div(clk_div)
@@ -97,4 +97,3 @@ final begin
 end
 
 endmodule
- 

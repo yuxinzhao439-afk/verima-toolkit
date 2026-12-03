@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use VeriMA in your research, please cite the paper below."
+title: "VeriMA RTL Toolkit"
+type: software
+authors:
+  - given-names: Yuxin
+    family-names: Zhao
+  - given-names: Zhiqin
+    family-names: Zhang
+  - given-names: Ni
+    family-names: Zhang
+  - given-names: Jinhai
+    family-names: Hu
+  - given-names: Zhuoyi
+    family-names: Lin
+  - given-names: Zhiguang
+    family-names: Cao
+date-released: 2027-08-01
+license: MIT
+preferred-citation:
+  type: conference-paper
+  authors:
+    - given-names: Yuxin
+      family-names: Zhao
+    - given-names: Zhiqin
+      family-names: Zhang
+    - given-names: Ni
+      family-names: Zhang
+    - given-names: Jinhai
+      family-names: Hu
+    - given-names: Zhuoyi
+      family-names: Lin
+    - given-names: Zhiguang
+      family-names: Cao
+  title: "VeriMA: Memory-Enhanced LLM Agents for Verilog Code Generation"
+  collection-title: "Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1"
+  publisher:
+    name: Association for Computing Machinery
+  year: 2027
+  month: 8
+  doi: 10.1145/3862868.3871687
+  url: "https://doi.org/10.1145/3862868.3871687"

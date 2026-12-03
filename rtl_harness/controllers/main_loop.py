@@ -6,6 +6,9 @@ import hashlib
 import json
 import random
 import re
+import platform
+import subprocess
+import sys
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
@@ -13,6 +16,7 @@ from pathlib import Path
 from typing import Optional
 
 from token_tracker import configure_token_tracker, set_token_context
+from rtl_harness.core.sampling import configure_llm_sampling, llm_sampling_config
 
 from rtl_harness.agents.candidate import CandidateSelectionAgent
 from rtl_harness.agents.generation import InitialGenerationAgent
@@ -34,6 +38,10 @@ from rtl_harness.multimodal import multimodal_context
 @dataclass
 class HarnessConfig:
     model: str = "deepseek-v4-flash"
+    sampling_seed: int = 1
+    temperature: float = 1.0
+    top_p: float = 1.0
+    max_tokens: int = 32768
     benchmark: str = "RTLLM2"
     design_names: Optional[list[str]] = None
     data_dir: Path = Path("data") / "verilog_Eval_v2" / "dataset_dumpall"
@@ -53,9 +61,12 @@ class HarnessConfig:
     enable_wave_debug: bool = True
     enable_reflection: bool = True
     enable_insight: bool = True
+    enable_semantic_evidence: bool = True
+    enable_wave_memory: bool = True
+    enable_wave_research: bool = True
     accept_policy: str = "best"
     candidate_compatibility: str = "strict"
-    realbench_contract: str = "strict"
+    realbench_contract: str = "off"
     repair_base_policy: str = "best_syntax"
     max_local_patch_lines: int = 80
     max_local_patch_ratio: float = 0.25
@@ -101,6 +112,19 @@ def _format_success_insights(success_insights: dict[str, tuple[str, str]]) -> st
 
 def _code_hash(code: str) -> str:
     return hashlib.sha1(code.encode("utf-8", errors="replace")).hexdigest()[:12]
+
+
+def _git_revision() -> str:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=5,
+        ).stdout.strip()
+    except Exception:  # noqa: BLE001 - provenance is best effort
+        return ""
 
 
 def _summarize_log(text: str, max_chars: int = 2000) -> str:
@@ -216,6 +240,12 @@ class HarnessController:
             raise ValueError("wave_debug_mode must be 'pair' or 'single'")
         if config.task_order not in {"original", "reverse", "random"}:
             raise ValueError("task_order must be 'original', 'reverse', or 'random'")
+        if config.max_tokens <= 0:
+            raise ValueError("max_tokens must be positive")
+        if not 0.0 <= config.temperature <= 2.0:
+            raise ValueError("temperature must be between 0 and 2")
+        if not 0.0 < config.top_p <= 1.0:
+            raise ValueError("top_p must be in (0, 1]")
         if (
             config.benchmark in {"realbench_module", "realbench_system"}
             and
@@ -251,8 +281,15 @@ class HarnessController:
             tasks = tasks[: self.config.max_tasks]
         return tasks
 
-    def run(self) -> dict[str, dict[str, int]]:
+    def run(self) -> dict[str, dict[str, object]]:
         task_ids = self.selected_task_ids()
+        random.seed(self.config.sampling_seed)
+        configure_llm_sampling(
+            temperature=self.config.temperature,
+            top_p=self.config.top_p,
+            max_tokens=self.config.max_tokens,
+            seed=self.config.sampling_seed,
+        )
         run_id = self.config.run_id or make_run_id(
             self.config.model,
             self.config.benchmark,
@@ -265,17 +302,24 @@ class HarnessController:
             run_id=run_id,
         )
         context.code_dir().mkdir(parents=True, exist_ok=True)
+        self._write_run_config(context, task_ids)
         configure_token_tracker(
             context.token_usage_path(),
             run_id=run_id,
             model=self.config.model,
             benchmark=self.config.benchmark,
+            sampling_seed=self.config.sampling_seed,
         )
 
-        results: dict[str, dict[str, int]] = {
+        results: dict[str, dict[str, object]] = {
             task_id: {
                 "syntax_success": 0,
                 "func_success": 0,
+                "debug_syntax_success": 0,
+                "debug_func_success": 0,
+                "entered_wave_debug": 0,
+                "recovered_by_wave_debug": 0,
+                "outer_attempts": 0,
                 "wave_debug_iter": 0,
                 "last_wave_debug_iter": 0,
                 "total_wave_debug_iter": 0,
@@ -340,15 +384,19 @@ class HarnessController:
         trace: TraceLogger,
         memory: JsonlMemoryStore,
         success_insights: dict[str, tuple[str, str]],
-    ) -> dict[str, int]:
+    ) -> dict[str, object]:
         code_path = context.code_path(task.task_id)
         reflections: list[str] = []
         wave_debug_iter = 0
         total_wave_debug_iter = 0
         num_wave_debug_calls = 0
+        entered_wave_debug = False
+        outer_attempts = 0
         final_eval: EvaluationResult | None = None
         history = ""
         best_attempt: BestAttempt | None = None
+        debug_evaluator = self.evaluators.debug_evaluator(task.benchmark)
+        scoring_evaluator = self.evaluators.scoring_evaluator(task.benchmark)
         wave_failure_attempts: dict[tuple[str, str], int] = {}
         wave_failure_history: dict[
             tuple[str, str],
@@ -446,6 +494,7 @@ class HarnessController:
             return False
 
         for attempt_id in range(1, self.config.max_outer_iterations + 1):
+            outer_attempts = attempt_id
             set_token_context(task=task.task_id, phase="")
             insight_prompt = (
                 _format_success_insights(success_insights)
@@ -702,8 +751,7 @@ class HarnessController:
             code_path.write_text(code, encoding="utf-8", errors="replace")
             trace.write_artifact(f"attempt_{attempt_id}/refined_code.v", code)
 
-            evaluator = self.evaluators.evaluator(task.benchmark)
-            eval_result = evaluator.evaluate(task, code_path, code)
+            eval_result = debug_evaluator.evaluate(task, code_path, code)
             final_eval = eval_result
             trace.event("evaluation", attempt_id=attempt_id, result=eval_result)
             memory.append(
@@ -778,6 +826,7 @@ class HarnessController:
                     },
                 )
             elif should_wave_debug:
+                entered_wave_debug = True
                 previous_debug_history = wave_failure_history.get(wave_key, [])
                 wave_failure_attempts[wave_key] = prior_wave_calls + 1
                 if previous_debug_history:
@@ -802,7 +851,14 @@ class HarnessController:
                     max_iteration=self.config.max_wave_iterations,
                     mode=self.config.wave_debug_mode,
                     fixed_context=fixed_context,
-                    previous_debug_history=previous_debug_history,
+                    previous_debug_history=(
+                        previous_debug_history
+                        if self.config.enable_wave_memory
+                        else []
+                    ),
+                    use_semantic_evidence=self.config.enable_semantic_evidence,
+                    use_wave_memory=self.config.enable_wave_memory,
+                    use_online_research=self.config.enable_wave_research,
                 )
                 set_token_context(phase="")
                 wave_failure_history.setdefault(wave_key, []).extend(debug_history)
@@ -857,7 +913,7 @@ class HarnessController:
                     num_wave_debug_calls=num_wave_debug_calls,
                     debug_history=debug_history,
                 )
-                wave_eval = evaluator.evaluate(task, code_path, code)
+                wave_eval = debug_evaluator.evaluate(task, code_path, code)
                 final_eval = wave_eval
                 trace.event(
                     "wave_debug_evaluation",
@@ -906,10 +962,22 @@ class HarnessController:
                 )
 
             if best_attempt and best_attempt.evaluation.function_pass:
-                final_eval = best_attempt.evaluation
+                debug_final_eval = best_attempt.evaluation
                 code = best_attempt.code
                 code_path.write_text(code, encoding="utf-8", errors="replace")
-                if self.config.enable_insight:
+                final_eval = scoring_evaluator.evaluate(task, code_path, code)
+                trace.event("final_scoring", result=final_eval)
+                memory.append(
+                    "final_scoring",
+                    {
+                        "task_id": task.task_id,
+                        "status": final_eval.status,
+                        "syntax_pass": final_eval.syntax_pass,
+                        "function_pass": final_eval.function_pass,
+                        "benchmark_dir": final_eval.raw.get("benchmark_dir", ""),
+                    },
+                )
+                if final_eval.function_pass and self.config.enable_insight:
                     set_token_context(phase="insight")
                     insight_text = self.insight_agent.run(history=history, model=context.model)
                     set_token_context(phase="")
@@ -923,14 +991,15 @@ class HarnessController:
                         },
                     )
                     trace.write_artifact(f"attempt_{attempt_id}/insight.md", insight_text)
-                return {
-                    "syntax_success": 1,
-                    "func_success": 1,
-                    "wave_debug_iter": wave_debug_iter,
-                    "last_wave_debug_iter": wave_debug_iter,
-                    "total_wave_debug_iter": total_wave_debug_iter,
-                    "num_wave_debug_calls": num_wave_debug_calls,
-                }
+                return self._task_metrics(
+                    final_eval=final_eval,
+                    debug_eval=debug_final_eval,
+                    entered_wave_debug=entered_wave_debug,
+                    outer_attempts=outer_attempts,
+                    wave_debug_iter=wave_debug_iter,
+                    total_wave_debug_iter=total_wave_debug_iter,
+                    num_wave_debug_calls=num_wave_debug_calls,
+                )
 
             if attempt_id >= self.config.max_outer_iterations:
                 break
@@ -956,7 +1025,7 @@ class HarnessController:
                 trace.write_artifact(f"attempt_{attempt_id}/reflection.md", reflection_text)
 
         if best_attempt is not None:
-            final_eval = best_attempt.evaluation
+            debug_final_eval = best_attempt.evaluation
             code_path.write_text(
                 best_attempt.code,
                 encoding="utf-8",
@@ -970,14 +1039,67 @@ class HarnessController:
                 rank=_evaluation_rank(best_attempt.evaluation),
                 code_hash=_code_hash(best_attempt.code),
             )
+            final_eval = scoring_evaluator.evaluate(
+                task,
+                code_path,
+                best_attempt.code,
+            )
+            trace.event("final_scoring", result=final_eval)
+            memory.append(
+                "final_scoring",
+                {
+                    "task_id": task.task_id,
+                    "status": final_eval.status,
+                    "syntax_pass": final_eval.syntax_pass,
+                    "function_pass": final_eval.function_pass,
+                    "benchmark_dir": final_eval.raw.get("benchmark_dir", ""),
+                },
+            )
+        else:
+            debug_final_eval = final_eval
 
+        return self._task_metrics(
+            final_eval=final_eval,
+            debug_eval=debug_final_eval,
+            entered_wave_debug=entered_wave_debug,
+            outer_attempts=outer_attempts,
+            wave_debug_iter=wave_debug_iter,
+            total_wave_debug_iter=total_wave_debug_iter,
+            num_wave_debug_calls=num_wave_debug_calls,
+        )
+
+    @staticmethod
+    def _task_metrics(
+        *,
+        final_eval: EvaluationResult | None,
+        debug_eval: EvaluationResult | None,
+        entered_wave_debug: bool,
+        outer_attempts: int,
+        wave_debug_iter: int,
+        total_wave_debug_iter: int,
+        num_wave_debug_calls: int,
+    ) -> dict[str, object]:
+        debug_func = bool(debug_eval and debug_eval.function_pass)
+        final_func = bool(final_eval and final_eval.function_pass)
         return {
             "syntax_success": int(bool(final_eval and final_eval.syntax_pass)),
-            "func_success": int(bool(final_eval and final_eval.function_pass)),
+            "func_success": int(final_func),
+            "debug_syntax_success": int(bool(debug_eval and debug_eval.syntax_pass)),
+            "debug_func_success": int(debug_func),
+            "entered_wave_debug": int(entered_wave_debug),
+            "recovered_by_wave_debug": int(entered_wave_debug and final_func),
+            "outer_attempts": outer_attempts,
             "wave_debug_iter": wave_debug_iter,
             "last_wave_debug_iter": wave_debug_iter,
             "total_wave_debug_iter": total_wave_debug_iter,
             "num_wave_debug_calls": num_wave_debug_calls,
+            "debug_mismatch_count": (
+                debug_eval.mismatch_count if debug_eval is not None else None
+            ),
+            "final_mismatch_count": (
+                final_eval.mismatch_count if final_eval is not None else None
+            ),
+            "final_scoring_status": final_eval.status if final_eval else "not_run",
         }
 
     def _save_checkpoint(
@@ -995,6 +1117,10 @@ class HarnessController:
             "run_id": context.run_id,
             "task_order": self.config.task_order,
             "task_seed": self.config.task_seed,
+            "sampling_seed": self.config.sampling_seed,
+            "temperature": self.config.temperature,
+            "top_p": self.config.top_p,
+            "max_tokens": self.config.max_tokens,
             "realbench_system": self.config.realbench_system,
             "realbench_spec_source": self.config.realbench_spec_source,
             "accept_policy": self.config.accept_policy,
@@ -1002,6 +1128,15 @@ class HarnessController:
             "realbench_contract": self.config.realbench_contract,
             "repair_base_policy": self.config.repair_base_policy,
             "wave_debug_mode": self.config.wave_debug_mode,
+            "enable_knowledge": self.config.enable_knowledge,
+            "enable_candidate_select": self.config.enable_candidate_select,
+            "enable_refine": self.config.enable_refine,
+            "enable_wave_debug": self.config.enable_wave_debug,
+            "enable_reflection": self.config.enable_reflection,
+            "enable_insight": self.config.enable_insight,
+            "enable_semantic_evidence": self.config.enable_semantic_evidence,
+            "enable_wave_memory": self.config.enable_wave_memory,
+            "enable_wave_research": self.config.enable_wave_research,
             "max_local_patch_lines": self.config.max_local_patch_lines,
             "max_local_patch_ratio": self.config.max_local_patch_ratio,
             "max_wave_calls_per_signature": self.config.max_wave_calls_per_signature,
@@ -1015,7 +1150,60 @@ class HarnessController:
         )
         return checkpoint_path
 
-    def _write_summary_csv(self, context: RunContext, result_dic: dict[str, dict[str, int]]) -> Path:
+    def _write_run_config(self, context: RunContext, task_ids: list[str]) -> Path:
+        context.result_dir.mkdir(parents=True, exist_ok=True)
+        path = context.result_dir / f"{context.run_id}_run_config.json"
+        payload = {
+            "run_id": context.run_id,
+            "model": self.config.model,
+            "benchmark": self.config.benchmark,
+            "task_ids": task_ids,
+            "design_names": self.config.design_names,
+            "data_dir": str(self.config.data_dir),
+            "max_tasks": self.config.max_tasks,
+            "start_task": self.config.start_task,
+            "sampling": llm_sampling_config(),
+            "task_order": self.config.task_order,
+            "task_seed": self.config.task_seed,
+            "realbench_system": self.config.realbench_system,
+            "realbench_spec_source": self.config.realbench_spec_source,
+            "realbench_contract": self.config.realbench_contract,
+            "max_outer_iterations": self.config.max_outer_iterations,
+            "max_wave_iterations": self.config.max_wave_iterations,
+            "max_wave_calls_per_signature": self.config.max_wave_calls_per_signature,
+            "wave_debug_mode": self.config.wave_debug_mode,
+            "accept_policy": self.config.accept_policy,
+            "candidate_compatibility": self.config.candidate_compatibility,
+            "repair_base_policy": self.config.repair_base_policy,
+            "max_local_patch_lines": self.config.max_local_patch_lines,
+            "max_local_patch_ratio": self.config.max_local_patch_ratio,
+            "controls": {
+                "knowledge": self.config.enable_knowledge,
+                "candidate_select": self.config.enable_candidate_select,
+                "refine": self.config.enable_refine,
+                "wave_debug": self.config.enable_wave_debug,
+                "reflection": self.config.enable_reflection,
+                "insight": self.config.enable_insight,
+                "semantic_evidence": self.config.enable_semantic_evidence,
+                "wave_memory": self.config.enable_wave_memory,
+                "wave_research": self.config.enable_wave_research,
+            },
+            "rtllm2_debug_dataset": "data/RTLLM_V2_WAVE",
+            "rtllm2_scoring_dataset": "data/RTLLM_v2",
+            "created_at": datetime.now().isoformat(timespec="seconds"),
+            "runtime": {
+                "python": sys.version,
+                "platform": platform.platform(),
+                "git_commit": _git_revision(),
+            },
+        }
+        path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        return path
+
+    def _write_summary_csv(self, context: RunContext, result_dic: dict[str, dict[str, object]]) -> Path:
         context.result_dir.mkdir(parents=True, exist_ok=True)
         path = context.result_dir / f"{context.run_id}.csv"
         with path.open("w", newline="", encoding="utf-8") as f:
@@ -1025,10 +1213,18 @@ class HarnessController:
                     "design_name",
                     "syntax_success",
                     "func_success",
+                    "debug_syntax_success",
+                    "debug_func_success",
+                    "entered_wave_debug",
+                    "recovered_by_wave_debug",
+                    "outer_attempts",
                     "wave_debug_iter",
                     "last_wave_debug_iter",
                     "total_wave_debug_iter",
                     "num_wave_debug_calls",
+                    "debug_mismatch_count",
+                    "final_mismatch_count",
+                    "final_scoring_status",
                 ],
             )
             writer.writeheader()

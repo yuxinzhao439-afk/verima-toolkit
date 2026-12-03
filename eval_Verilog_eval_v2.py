@@ -64,6 +64,20 @@ def _rtllm_self_check_passed(vvp_out: str) -> bool:
     return "Your Design Passed" in vvp_out
 
 
+def _parse_rtllm_failure_count(vvp_out: str) -> int:
+    for pattern in (
+        r"Test completed with\s+(\d+)",
+        r"Failed:\s*(\d+)\s+cases",
+        r"Test completed with\s+(\d+)\s*/\s*\d+\s+failures",
+    ):
+        match = re.search(pattern, vvp_out, flags=re.IGNORECASE)
+        if match:
+            return int(match.group(1))
+    # A self-checking RTLLM testbench that does not print its pass marker is a
+    # functional failure even when it does not report a numeric count.
+    return 1
+
+
 def _extract_ports_from_topmodule_instance(testbench_text: str) -> Tuple[Optional[set[str]], str]:
     """
     Try to extract expected DUT ports from `TopModule ... ( .port(signal), ... );` in testbench.
@@ -197,15 +211,15 @@ def get_case_by_task_id_fast(dataset_dumpall_dir: Path, task_id: str) -> Optiona
     return CaseFiles(task_id=task_id, prompt=grouped.get("prompt.txt"), test=test, ref=ref)
 
 def get_RTLLM_case(dataset_dumpall_dir: Path, task_id: str) -> Optional[CaseFiles]:
-    data_path = f"data/RTLLM_V2_WAVE/{task_id}"
-    if os.path.exists(data_path):
-        test = Path(os.path.join(data_path, 'testbench.v'))
-        ref = Path(os.path.join(data_path, f"verified_{task_id}.v"))
+    data_path = Path(dataset_dumpall_dir) / task_id
+    if data_path.exists():
+        test = data_path / "testbench.v"
+        ref = data_path / f"verified_{task_id}.v"
         if not ref.exists():
-            ref_candidates = sorted(Path(data_path).glob("verified_*.v"))
+            ref_candidates = sorted(data_path.glob("verified_*.v"))
             if len(ref_candidates) == 1:
                 ref = ref_candidates[0]
-        prompt = Path(os.path.join(data_path, 'design_description.txt'))
+        prompt = data_path / "design_description.txt"
     else:
         return None
     return CaseFiles(task_id=task_id, prompt=prompt, test=test, ref=ref)
@@ -235,7 +249,7 @@ def _readmem_required_words(test_txt: str, memory_name: str) -> int | None:
     return abs(left - right) + 1
 
 
-def _stage_readmem_files(test_txt: str, task_work: Path) -> None:
+def _stage_readmem_files(test_txt: str, task_work: Path, case_dir: Path) -> None:
     """Copy relative $readmemh/$readmemb files into the simulator cwd."""
 
     readmem_paths = re.findall(
@@ -245,6 +259,8 @@ def _stage_readmem_files(test_txt: str, task_work: Path) -> None:
     for raw_path, memory_name in readmem_paths:
         readmem_path = Path(raw_path)
         source = readmem_path if readmem_path.is_absolute() else REPO_ROOT / readmem_path
+        if not source.exists():
+            source = case_dir / readmem_path.name
         if not source.exists():
             continue
 
@@ -299,6 +315,7 @@ def run_one(
     sim_timeout_s: int,
     keep_work: bool,
     skip_interface_check: bool,
+    include_reference: bool = True,
 ) -> EvalResult:
     t0 = time.time()
     dut_path = Path(dut_path)
@@ -361,13 +378,16 @@ def run_one(
         all_sv = task_work / "all.sv"
         vvp_out = task_work / "out.vvp"
 
-        # Combine: testbench + reference + DUT
+        # Wave/VerilogEval harnesses require the reference model. The original
+        # RTLLM_v2 self-checking harness does not and would otherwise duplicate
+        # the DUT module when the golden design is evaluated as the candidate.
+        reference_txt = _read_text(case.ref) if include_reference else ""
         all_sv.write_text(
-            test_txt + "\n" + _read_text(case.ref) + "\n" + dut_txt.strip() + "\n",
+            test_txt + "\n" + reference_txt + "\n" + dut_txt.strip() + "\n",
             encoding="utf-8",
             errors="replace",
         )
-        _stage_readmem_files(test_txt, task_work)
+        _stage_readmem_files(test_txt, task_work, case.test.parent)
         _stage_case_data_files(case.test.parent, task_work)
 
         iverilog = _which("iverilog")
@@ -490,7 +510,13 @@ def run_one(
                 elapsed_s=time.time() - t0,
             )
 
-        if benchmark == "RTLLM" and _rtllm_self_check_passed(sim_log):
+        if benchmark == "RTLLM" and not include_reference:
+            mismatches = (
+                0
+                if _rtllm_self_check_passed(sim_log)
+                else _parse_rtllm_failure_count(sim_log)
+            )
+        elif benchmark == "RTLLM" and _rtllm_self_check_passed(sim_log):
             mismatches = 0
             sim_log += (
                 "\n[Info] RTLLM self-check reported pass; ignoring auxiliary "
@@ -574,6 +600,7 @@ def run_one_by_task_id(
     sim_timeout_s: int = 150,
     keep_work: bool = False,
     skip_interface_check: bool = True,
+    include_reference: bool = True,
 ) -> EvalResult:
     """
     Convenience wrapper for calling `run_one` with minimal inputs.
@@ -588,11 +615,12 @@ def run_one_by_task_id(
     benchmark_dir = Path(benchmark_dir)
     work_root = Path(work_root) if work_root is not None else None
 
-    idx = index_benchmark(benchmark_dir)
     if benchmark == 'verilogEval':
         case = get_case_by_task_id_fast(benchmark_dir, task_id)
     elif benchmark == 'RTLLM':
         case = get_RTLLM_case(benchmark_dir, task_id)
+    else:
+        case = None
     if case is None:
         return EvalResult(
             task_id=task_id,
@@ -641,7 +669,8 @@ def run_one_by_task_id(
                 compile_timeout_s=compile_timeout_s,
                 sim_timeout_s=sim_timeout_s,
                 keep_work=keep_work,
-                skip_interface_check = skip_interface_check
+                skip_interface_check=skip_interface_check,
+                include_reference=include_reference,
             )
 
     work_root.mkdir(parents=True, exist_ok=True)
@@ -655,6 +684,7 @@ def run_one_by_task_id(
         sim_timeout_s=sim_timeout_s,
         keep_work=keep_work,
         skip_interface_check = skip_interface_check,
+        include_reference=include_reference,
     )
 
 

@@ -50,38 +50,41 @@ module radix2_div_tb;
         // Initialize
         rst = 1;
         opn_valid = 0;
-        res_ready = 1;
+        res_ready = 0;
         #20;
         rst = 0;
 
         for (i = 0; i < 8; i = i + 1) begin
-            // Apply test vectors
+            // Drive requests away from the active clock edge to avoid races.
+            @(negedge clk);
             dividend = a_test[i];
             divisor = b_test[i];
             sign = sign_test[i];
             opn_valid = 1;
-            #10;
+            @(negedge clk);
             opn_valid = 0;
 
-            // Wait for result
-            wait(res_valid);
-            #10;
+            // Sample the result while res_valid is asserted, then acknowledge it.
+            wait(res_valid === 1'b1);
+            #1;
 
-            // Check result
             if (result !== expected_result[i]) begin
                 error = error + 1;
                 $display("Error: dividend=%d, divisor=%d, expected=%h, got=%h", a_test[i], b_test[i], expected_result[i], result);
             end
 
+            @(negedge clk);
             res_ready = 1;
-            #10;
+            @(negedge clk);
+            res_ready = 0;
+            wait(res_valid === 1'b0);
         end
 
         // Display final result
         if (error == 0) begin
             $display("===========Your Design Passed===========");
         end else begin
-            $display("===========Failed===========", error);
+            $display("===========Failed: %0d cases===========", error);
         end
 
         $finish;

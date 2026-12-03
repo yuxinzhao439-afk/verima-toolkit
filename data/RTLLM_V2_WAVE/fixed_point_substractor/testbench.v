@@ -28,31 +28,30 @@ module fixed_point_substractor_tb;
 
         for (integer i = 0; i < 100; i = i + 1) begin
             // Generate random N-bit inputs
-            a = $random % (1 << N);
-            b = $random % (1 << N);
+            a = $urandom;
+            b = $urandom;
 
             // Delay for the operation to complete
             #10;
 
             // Calculate expected results
             if (a[N-1] == b[N-1]) begin
-                expected_result = a - b;
+                expected_result[N-2:0] = a[N-2:0] - b[N-2:0];
+                expected_result[N-1] = a[N-1];
             end
-            else if (a[N-1] == 0 && b[N-1] == 1) begin
-                if (a[N-2:0] > b[N-2:0]) begin
-                    expected_result = a + b;
-                end
-                else begin
-                    expected_result = b - a;
-                end
+            else if (a[N-1] == 0) begin
+                expected_result[N-2:0] = a[N-2:0] + b[N-2:0];
+                if (a[N-2:0] > b[N-2:0])
+                    expected_result[N-1] = 0;
+                else
+                    expected_result[N-1] = (expected_result[N-2:0] == 0) ? 0 : 1;
             end
             else begin
-                if (a[N-2:0] > b[N-2:0]) begin
-                    expected_result = a - b;
-                end
-                else begin
-                    expected_result = b - a;
-                end
+                expected_result[N-2:0] = a[N-2:0] + b[N-2:0];
+                if (a[N-2:0] > b[N-2:0])
+                    expected_result[N-1] = (expected_result[N-2:0] == 0) ? 0 : 1;
+                else
+                    expected_result[N-1] = 0;
             end
 
             if (c !== expected_result) begin
@@ -76,7 +75,7 @@ module fixed_point_substractor_tb;
 
 initial begin
     $dumpfile("wave.vcd");
-    $dumpvars(0, fixed_point_subtractor_tb);
+    $dumpvars(0, fixed_point_substractor_tb);
 end
 
 wire [N-1:0] c_ref;
@@ -98,7 +97,7 @@ integer wave_errortime_c = 0;
 wire tb_match = (c_ref === c_dut);
 wire tb_mismatch = ~tb_match;
 
-always @(*) begin
+always @(a or b) begin
     #1;
     wave_samples = wave_samples + 1;
     if (tb_mismatch) begin

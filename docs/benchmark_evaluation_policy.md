@@ -2,52 +2,52 @@
 
 ## RTLLM2
 
-We use `data/RTLLM_v2` as the primary RTLLM2 evaluation benchmark. Its
-original self-checking testbenches define the default pass/fail result.
+RTLLM2 uses two evaluation paths:
 
-During validation, we found several benchmark-side issues in the original
-testbenches. When a testbench is demonstrably flawed, we cross-validate with
-`data/RTLLM_V2_WAVE`, which adds reference models and mismatch accounting for
-waveform-guided debugging. `RTLLM_V2_WAVE` is therefore an auxiliary
-adjudication and debugging dataset, not a pure copy of the original RTLLM2
-benchmark.
+- `data/RTLLM_V2_WAVE` is loaded during generation and iterative debugging. It
+  adds VCD generation, per-output and total mismatch counts, and first-mismatch
+  timestamps to all 50 tasks.
+- `data/RTLLM_v2` is the independent final-scoring harness. The final RTL
+  selected by each method is evaluated once with this harness. Reported syntax
+  and functional pass rates use this result.
 
-Corrected results should be reported only when the original testbench also
-fails on the golden/reference RTL, or when the failure is caused by a
-testbench-side compatibility/path issue rather than the generated DUT.
+The final-scoring harness retains the original testbench for 42 tasks. The
+following eight task evaluators include compatibility or functional-checking
+corrections in both datasets, keeping the WAVE extension and final scorer on
+the same functional criterion:
 
-Known benchmark-side issues:
+| Task | Correction |
+| --- | --- |
+| `parallel2serial` | Instantiate the specification-required DUT instead of the verified reference module. |
+| `freq_divbyeven` | Connect the evaluator to the specification-required `freq_diveven` module. |
+| `fixed_point_adder` | Use valid random inputs and correct the expected-result calculation. |
+| `fixed_point_substractor` | Correct the stimulus and expected result, and align the testbench top name with the runner. |
+| `clkgenerator` | Align initialization and checking with the golden design's initial clock phase. |
+| `radix2_div` | Correct request driving, result sampling, and the `res_ready` handshake. |
+| `ring_counter` | Use simulator-compatible initialization, correct the checking sequence, and remove the unconditional pass. |
+| `asyn_fifo` | Use the corrected reset, stimulus, and checking procedure. |
 
-| Task | Issue | Policy |
-| --- | --- | --- |
-| `clkgenerator` | Original testbench contains an extra `end`; after fixing syntax, the self-check remains phase-misaligned and fails on golden RTL. | Use reference-based adjudication only after documenting the original golden failure. |
-| `ring_counter` | Original testbench uses whole-array initialization unsupported by the current Icarus Verilog flow. Golden RTL cannot compile under this testbench. | Treat as testbench compatibility issue; use corrected/reference-based result with note. |
-| `alu` | Testbench hard-codes auxiliary data paths under `data/RTLLM/...` rather than `data/RTLLM_v2/...`. Temporary simulation working directories can cause false functional failures. | Fix/normalize paths before evaluating; do not count path failures as DUT failures. |
-| `calendar` | Same hard-coded auxiliary data path issue as `alu`. | Fix/normalize paths before evaluating; do not count path failures as DUT failures. |
-| `fixed_point_substractor` | Evaluators that infer top modules directly from task IDs can mishandle spelling/top-name differences. | Extract the real top/module expectation from the testbench before evaluation. |
+Every corrected testbench is validated with the benchmark-provided golden
+design. `data/RTLLM_v2` provides the common final scorer for VeriMA and the
+reproduced baselines; method-specific search and feedback remain part of each
+method's internal workflow.
 
-Recommended paper wording:
+## RealBench
 
-> We use `RTLLM_v2` as the primary evaluation benchmark. During evaluation, we
-> identified several benchmark-side issues in the original testbenches,
-> including syntactic errors, simulator-incompatible constructs, and hard-coded
-> auxiliary-data paths. For these cases, we cross-validated with the
-> `RTLLM_V2_WAVE` reference-based testbenches and report corrected results only
-> when the original testbench was shown to fail even on the golden/reference
-> design.
+The RealBench configuration defaults to `--realbench-contract off`. In this
+mode, the model receives the textual specification without images or an
+extracted verification contract. Reference RTL and verification assets are
+used by the evaluator. Set `--realbench-contract strict` to include the
+extracted interface and build contract in the model context.
 
 ## RTL Retrieval Database
 
-The retrieval database released with the toolkit must not contain benchmark
-solutions or task-overlapping RTL modules. Run:
+The retrieval pool is audited against evaluation tasks using three criteria:
+normalized task ID, module name, and exact normalized RTL code. Run:
 
 ```bash
-python scripts/audit_rtl_database_overlap.py
+python scripts/audit_rtl_database_overlap.py --fail-on-overlap
 ```
 
-The expected release result is:
-
-- `id_overlaps`: empty
-- `module_overlaps`: empty
-- `exact_code_matches`: empty
-
+A successful audit reports empty `id_overlaps`, `module_overlaps`, and
+`exact_code_matches` fields, with `passed` set to `true`.

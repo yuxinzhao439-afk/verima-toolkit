@@ -15,7 +15,11 @@ def main() -> int:
     parser.add_argument("--model", default=None)
     parser.add_argument("--start_task", default=None)
     parser.add_argument("--max_tasks", default=None)
-    args = parser.parse_args()
+    parser.add_argument("--sampling_seed", type=int, default=1)
+    parser.add_argument("--temperature", type=float, default=1.0)
+    parser.add_argument("--top_p", type=float, default=1.0)
+    parser.add_argument("--max_tokens", type=int, default=32768)
+    args, passthrough = parser.parse_known_args()
 
     repo_root = Path(__file__).resolve().parents[1]
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -30,13 +34,24 @@ def main() -> int:
         args.benchmark,
     ]
     if args.realbench_system:
-        cmd += ["--realbench_system", args.realbench_system]
+        cmd += ["--realbench_group", args.realbench_system]
     if args.model:
         cmd += ["--model", args.model]
     if args.start_task:
         cmd += ["--start_task", args.start_task]
     if args.max_tasks:
         cmd += ["--max_tasks", args.max_tasks]
+    cmd += [
+        "--sampling-seed",
+        str(args.sampling_seed),
+        "--temperature",
+        str(args.temperature),
+        "--top-p",
+        str(args.top_p),
+        "--max-tokens",
+        str(args.max_tokens),
+    ]
+    cmd += passthrough
 
     creationflags = 0
     if sys.platform.startswith("win"):

@@ -1,4 +1,4 @@
-module freq_divbyeven(
+module freq_diveven(
     clk,
     rst_n,
     clk_div

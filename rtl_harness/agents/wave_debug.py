@@ -18,6 +18,9 @@ class WaveDebugAgentPair:
         mode: str = "pair",
         fixed_context: str = "",
         previous_debug_history: list[dict] | None = None,
+        use_semantic_evidence: bool = True,
+        use_wave_memory: bool = True,
+        use_online_research: bool = True,
     ):
         try:
             if mode == "single":
@@ -44,6 +47,9 @@ class WaveDebugAgentPair:
                 max_iteration=max_iteration,
                 fixed_context=fixed_context,
                 previous_debug_history=previous_debug_history,
+                use_semantic_evidence=use_semantic_evidence,
+                use_wave_memory=use_wave_memory,
+                use_online_research=use_online_research,
             )
         except Exception as exc:  # noqa: BLE001 - keep baseline code on debug failure
             print(f"[Wave debug fallback] wave debugging failed: {type(exc).__name__}: {exc}")

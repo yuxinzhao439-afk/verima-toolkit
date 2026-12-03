@@ -6,11 +6,11 @@ from scipy.special import comb
 
 from rtl_harness.multimodal.context import active_attachments
 from rtl_harness.multimodal.message_builder import build_user_content
+from rtl_harness.core.sampling import llm_sampling_config
 from token_tracker import log_token_usage
 
 
 EMPTY_RESPONSE_RETRIES = 2
-
 
 def _required_env(name):
     value = os.environ.get(name)
@@ -93,6 +93,7 @@ def askLLM(prompt, mymodel):
                 },
                 {"role": "user", "content": _user_content(current_prompt, mymodel)},
             ],
+            **llm_sampling_config(),
         }
         if is_openrouter:
             request_kwargs["extra_body"] = {
@@ -118,6 +119,7 @@ def askLLM_with_history(prompt, history, mymodel):
             "model": _openrouter_model_name(mymodel),
             "messages": history
             + [{"role": "user", "content": _user_content(current_prompt, mymodel)}],
+            **llm_sampling_config(),
         }
         if is_openrouter:
             request_kwargs["extra_body"] = {

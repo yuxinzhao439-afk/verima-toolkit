@@ -1,7 +1,7 @@
 # Release Manifest
 
-This release is intended as a ready-to-use, anonymous toolkit artifact for the
-paper evaluation workflow.
+This release provides the research artifact for the VeriMA evaluation
+workflow.
 
 ## Included
 
@@ -10,12 +10,14 @@ paper evaluation workflow.
 - Runtime dependency lists: `requirements.txt` and `requirements-dev.txt`
 - Local configuration template: `.env.example`
 - Fast readiness check: `scripts/smoke_check.py`
+- Common final-output scorer: `scripts/score_rtllm2_outputs.py`
 - Lightweight tests under `tests/`
-- Primary benchmark data for `RTLLM_v2`
-- Auxiliary `RTLLM_V2_WAVE` reference-based debug/adjudication data
+- Corrected `RTLLM_v2` final-scoring data: 42 unchanged and 8 corrected evaluators
+- `RTLLM_V2_WAVE`, the 50-task waveform and mismatch-feedback extension used during iterative debugging
 - VerilogEval2 data under `data/verilog_Eval_v2`
 - A 50-record RTL vector database and source JSON files under `data/RTL_database`
 - Benchmark policy documentation under `docs/benchmark_evaluation_policy.md`
+- Explicit run configuration, sampling seed, token usage, recovery metrics, and final-scoring traces
 
 ## Excluded
 
@@ -49,6 +51,13 @@ Before running full LLM experiments, use:
 ```bash
 python scripts/smoke_check.py
 pytest -q
+python scripts/validate_rtllm2_golden.py --all
+python scripts/audit_rtl_database_overlap.py --fail-on-overlap
 ```
+
+The default RealBench text-only configuration is contract-off. The default LLM
+sampling configuration is recorded in every run and uses temperature 1.0,
+top-p 1.0, maximum output tokens 32,768, and sampling seed 1 unless explicitly
+overridden.
 
 The RealBench loader test is skipped when RealBench data is not configured.

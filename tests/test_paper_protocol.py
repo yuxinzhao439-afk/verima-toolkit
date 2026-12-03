@@ -38,9 +38,9 @@ def test_rtllm2_uses_wave_for_debug_and_rtllm_v2_for_final_scoring() -> None:
     assert scoring.include_reference is False
 
 
-def test_paper_defaults_are_recordable_and_contract_off() -> None:
+def test_paper_defaults_are_recordable_and_contract_strict() -> None:
     config = HarnessConfig()
-    assert config.realbench_contract == "off"
+    assert config.realbench_contract == "strict"
     assert config.temperature == 1.0
     assert config.top_p == 1.0
     assert config.max_tokens == 32768

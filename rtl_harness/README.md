@@ -60,9 +60,11 @@ candidate must define the requested top module with balanced
 `module`/`endmodule` declarations; otherwise the harness falls back to the
 current generation answer. Use `--candidate-compatibility off` for ablation.
 
-RealBench module tasks default to `--realbench-contract off`. Set
-`--realbench-contract strict` to include the extracted interface and build
-contract in the model context.
+RealBench module tasks default to `--realbench-contract strict`, which adds
+headers, macros, parameters, and module interfaces derived from task-local
+reference assets as structural context. Use `--realbench-contract off` to
+exclude this reference-derived context and supply only the textual
+specification to the model.
 
 After the first syntax-passing candidate, `--repair-base-policy best_syntax`
 reuses that best candidate for later refinement and wave debugging. Large

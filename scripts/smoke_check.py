@@ -154,10 +154,10 @@ def check_entrypoints(smoke: Smoke) -> None:
             smoke.ok(f"RTLLM2 task loader works: first task is {tasks[0]}")
         else:
             smoke.fail("RTLLM2 task loader returned no tasks")
-        if HarnessConfig().realbench_contract == "off":
-            smoke.ok("RealBench defaults to contract-off")
+        if HarnessConfig().realbench_contract == "strict":
+            smoke.ok("RealBench defaults to the strict verification contract")
         else:
-            smoke.fail("RealBench default must be contract-off")
+            smoke.fail("RealBench default must be the strict verification contract")
     except Exception as exc:  # noqa: BLE001
         smoke.fail(f"Entrypoint import/task loading failed: {type(exc).__name__}: {exc}")
 

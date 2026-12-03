@@ -77,9 +77,12 @@ not already available on `PATH`.
 
 The RealBench module flow uses the original `problems` specifications with
 Markdown image links removed before prompting. By default,
-`--realbench-contract off` supplies the textual specification without an
-extracted verification contract. Verification assets are used by the
-evaluator.
+`--realbench-contract strict` derives a verification contract from task-local
+reference assets and supplies the extracted headers, macros, parameters, and
+module interfaces as structural context. It does not expose reference
+implementation logic or testbench behavior. Use `--realbench-contract off`
+to exclude this reference-derived context and supply only the textual
+specification; verification assets remain available to the evaluator.
 
 The repository is validated for the Windows workflow used in the paper. Linux
 or macOS should work for the Icarus-based flows when `iverilog` and `vvp` are

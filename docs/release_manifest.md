@@ -55,9 +55,11 @@ python scripts/validate_rtllm2_golden.py --all
 python scripts/audit_rtl_database_overlap.py --fail-on-overlap
 ```
 
-The default RealBench text-only configuration is contract-off. The default LLM
-sampling configuration is recorded in every run and uses temperature 1.0,
-top-p 1.0, maximum output tokens 32,768, and sampling seed 1 unless explicitly
-overridden.
+The default RealBench configuration uses the strict verification contract
+reported for the paper's main RealBench results. Use
+`--realbench-contract off` for the contract-disabled, text-only setting. The
+default LLM sampling configuration is recorded in every run and uses
+temperature 1.0, top-p 1.0, maximum output tokens 32,768, and sampling seed 1
+unless explicitly overridden.
 
 The RealBench loader test is skipped when RealBench data is not configured.

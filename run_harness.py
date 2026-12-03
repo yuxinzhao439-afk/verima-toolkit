@@ -114,9 +114,13 @@ def main() -> None:
     )
     parser.add_argument(
         "--realbench-contract",
-        default="off",
+        default="strict",
         choices=["strict", "off"],
-        help="inject task-local verification include, macro, parameter, and port contracts",
+        help=(
+            "control task-local verification context: strict (default) injects "
+            "include, macro, parameter, and module-interface contracts derived "
+            "from reference assets; off supplies only the textual specification"
+        ),
     )
     parser.add_argument(
         "--repair-base-policy",

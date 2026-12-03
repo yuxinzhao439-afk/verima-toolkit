@@ -66,7 +66,7 @@ class HarnessConfig:
     enable_wave_research: bool = True
     accept_policy: str = "best"
     candidate_compatibility: str = "strict"
-    realbench_contract: str = "off"
+    realbench_contract: str = "strict"
     repair_base_policy: str = "best_syntax"
     max_local_patch_lines: int = 80
     max_local_patch_ratio: float = 0.25

@@ -34,11 +34,14 @@ method's internal workflow.
 
 ## RealBench
 
-The RealBench configuration defaults to `--realbench-contract off`. In this
-mode, the model receives the textual specification without images or an
-extracted verification contract. Reference RTL and verification assets are
-used by the evaluator. Set `--realbench-contract strict` to include the
-extracted interface and build contract in the model context.
+The RealBench configuration defaults to `--realbench-contract strict`, as in
+the main RealBench results reported in the paper. This mode derives headers,
+macros, parameters, and module interfaces from task-local reference assets and
+adds that structural verification contract to the model context without
+exposing reference implementation logic or testbench behavior. Set
+`--realbench-contract off` to exclude all reference-derived context and supply
+only the textual specification; reference RTL and verification assets remain
+evaluator-only in this contract-disabled setting.
 
 ## RTL Retrieval Database
 

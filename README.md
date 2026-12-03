@@ -157,6 +157,17 @@ If Pinecone is not configured or retrieval fails, the harness falls back to an
 empty retrieved-knowledge context and continues the run. Use
 `--no_knowledge` to disable this stage explicitly.
 
+## Prompts
+
+Prompt templates for six core VeriMA agents are available in [`prompts/`](prompts/):
+
+- [Insight Agent](prompts/insight_agent.md)
+- [Reflection Agent](prompts/reflection_agent.md)
+- [Candidate Selection Agent](prompts/candidate_selection_agent.md)
+- [Refinement Agent](prompts/refinement_agent.md)
+- [Diagnosis Agent](prompts/diagnosis_agent.md)
+- [Repair Agent](prompts/repair_agent.md)
+
 ## Tests
 
 Install the lightweight test dependency and run the local readiness tests:
